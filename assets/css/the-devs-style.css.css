@@ -405,6 +405,7 @@ body { overflow-x: clip; }
     background-color: #E2E2E2; 
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    object-position: center top;
     /* Optional: uncomment below if you want subtle borders on the images */
     /* border: 4px solid white; */
     /* box-shadow: 0 4px 10px rgba(0,0,0,0.05); */

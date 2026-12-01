@@ -49,7 +49,7 @@ $calendarImportSeries = $calendarImportReady ? $db->query("SELECT series_id,name
                             </select>
                             <div class="form-text">For a revised document, select its original calendar. Existing event categories will be kept. Possible removals require your approval.</div>
                         </div>
-                        <div class="col-sm-8"><label for="calendarImportName" class="form-label">Calendar name</label><input class="form-control" id="calendarImportName" name="calendar_name" maxlength="200" required placeholder="e.g. School Calendar of Activities 2026–2027"></div>
+                        <div class="col-sm-8"><label for="calendarImportName" class="form-label">Calendar name</label><input type="text" class="form-control" id="calendarImportName" name="calendar_name" maxlength="200" required placeholder="e.g. School Calendar of Activities 2026–2027"></div>
                         <div class="col-sm-4"><label for="calendarImportYear" class="form-label">Starting year</label><input class="form-control" id="calendarImportYear" type="number" name="start_year" min="1900" max="2050" value="<?= (int)date('Y') ?>" required><div class="form-text">Used for dates without a year.</div></div>
                     </div>
                     <div class="mb-3">

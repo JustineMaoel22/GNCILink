@@ -1097,6 +1097,7 @@ include __DIR__ . '/../components/header-admin.php';
     .btn, .evt-chip, .evt-month-item { min-height: 40px; }
 }
 </style>
+<link rel="stylesheet" href="/assets/css/admin-events.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin-events.css') ?>">
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

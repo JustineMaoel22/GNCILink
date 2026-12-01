@@ -219,7 +219,7 @@ $aboutGroups = [
     ], 'overview' => '/pages/about/administration.php'],
     ['heading' => 'GNCI Developers Corner', 'items' => [
         ['label' => 'Meet the Developers', 'href' => '/pages/about/gnci-developers-corner-2/the-devs.php'],
-    ], 'overview' => '/pages/about/gnci-developers-corner-2/the-devs.php'],
+    ]],
 ];
 $academicsGroups = [
     ['heading' => 'Basic Education Department', 'items' => $academicsMenu[0]['children'], 'overview' => $academicsMenu[0]['href']],

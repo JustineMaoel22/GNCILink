@@ -1,38 +1,38 @@
 [
   {
-    "route": "/admission-req",
+    "route": "/departments/coe",
     "width": 390,
     "headings": [
       {
-        "text": "College Admission Requirements",
+        "text": "College of Engineering",
         "alignment": "center",
         "centered": "1",
-        "position": "relative",
+        "position": "static",
         "offset": 0
       }
     ],
     "overflow": false
   },
   {
-    "route": "/basic-education-admission-req",
+    "route": "/departments/cased",
     "width": 390,
     "headings": [
       {
-        "text": "Basic Education Admission Requirements",
+        "text": "College of Arts and Sciences, and Education",
         "alignment": "center",
         "centered": "1",
-        "position": "relative",
+        "position": "static",
         "offset": 0
       }
     ],
     "overflow": false
   },
   {
-    "route": "/faq",
+    "route": "/programs/beed",
     "width": 390,
     "headings": [
       {
-        "text": "Frequently Asked Questions",
+        "text": "ELEMENTARY EDUCATION",
         "alignment": "center",
         "centered": "1",
         "position": "static",
@@ -42,53 +42,39 @@
     "overflow": false
   },
   {
-    "route": "/administration",
-    "width": 390,
-    "headings": [
-      {
-        "text": "Administration",
-        "alignment": "center",
-        "centered": "1",
-        "position": "static",
-        "offset": 0
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/admission-req",
+    "route": "/departments/coe",
     "width": 820,
     "headings": [
       {
-        "text": "College Admission Requirements",
+        "text": "College of Engineering",
         "alignment": "center",
         "centered": "1",
-        "position": "relative",
+        "position": "static",
         "offset": 0
       }
     ],
     "overflow": false
   },
   {
-    "route": "/basic-education-admission-req",
+    "route": "/departments/cased",
     "width": 820,
     "headings": [
       {
-        "text": "Basic Education Admission Requirements",
+        "text": "College of Arts and Sciences, and Education",
         "alignment": "center",
         "centered": "1",
-        "position": "relative",
+        "position": "static",
         "offset": 0
       }
     ],
     "overflow": false
   },
   {
-    "route": "/faq",
+    "route": "/programs/beed",
     "width": 820,
     "headings": [
       {
-        "text": "Frequently Asked Questions",
+        "text": "ELEMENTARY EDUCATION",
         "alignment": "center",
         "centered": "1",
         "position": "static",
@@ -98,53 +84,39 @@
     "overflow": false
   },
   {
-    "route": "/administration",
-    "width": 820,
-    "headings": [
-      {
-        "text": "Administration",
-        "alignment": "center",
-        "centered": "1",
-        "position": "static",
-        "offset": 0
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/admission-req",
+    "route": "/departments/coe",
     "width": 1031,
     "headings": [
       {
-        "text": "College Admission Requirements",
+        "text": "College of Engineering",
         "alignment": "center",
         "centered": "1",
-        "position": "relative",
+        "position": "static",
         "offset": 0
       }
     ],
     "overflow": false
   },
   {
-    "route": "/basic-education-admission-req",
+    "route": "/departments/cased",
     "width": 1031,
     "headings": [
       {
-        "text": "Basic Education Admission Requirements",
+        "text": "College of Arts and Sciences, and Education",
         "alignment": "center",
         "centered": "1",
-        "position": "relative",
+        "position": "static",
         "offset": 0
       }
     ],
     "overflow": false
   },
   {
-    "route": "/faq",
+    "route": "/programs/beed",
     "width": 1031,
     "headings": [
       {
-        "text": "Frequently Asked Questions",
+        "text": "ELEMENTARY EDUCATION",
         "alignment": "center",
         "centered": "1",
         "position": "static",
@@ -154,127 +126,85 @@
     "overflow": false
   },
   {
-    "route": "/administration",
-    "width": 1031,
-    "headings": [
-      {
-        "text": "Administration",
-        "alignment": "center",
-        "centered": "1",
-        "position": "static",
-        "offset": 0
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/admission-req",
+    "route": "/departments/coe",
     "width": 1032,
     "headings": [
       {
-        "text": "College Admission Requirements",
-        "alignment": "start",
+        "text": "College of Engineering",
+        "alignment": "left",
         "centered": "",
-        "position": "relative",
-        "offset": -160
+        "position": "static",
+        "offset": -85
       }
     ],
     "overflow": false
   },
   {
-    "route": "/basic-education-admission-req",
+    "route": "/departments/cased",
     "width": 1032,
     "headings": [
       {
-        "text": "Basic Education Admission Requirements",
-        "alignment": "start",
+        "text": "College of Arts and Sciences, and Education",
+        "alignment": "left",
         "centered": "",
-        "position": "relative",
-        "offset": -73
+        "position": "absolute",
+        "offset": -202
       }
     ],
     "overflow": false
   },
   {
-    "route": "/faq",
+    "route": "/programs/beed",
     "width": 1032,
     "headings": [
       {
-        "text": "Frequently Asked Questions",
+        "text": "ELEMENTARY EDUCATION",
         "alignment": "start",
         "centered": "",
         "position": "static",
-        "offset": 0
+        "offset": -234
       }
     ],
     "overflow": false
   },
   {
-    "route": "/administration",
-    "width": 1032,
+    "route": "/departments/coe",
+    "width": 1440,
     "headings": [
       {
-        "text": "Administration",
+        "text": "College of Engineering",
+        "alignment": "left",
+        "centered": "",
+        "position": "static",
+        "offset": -120
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "route": "/departments/cased",
+    "width": 1440,
+    "headings": [
+      {
+        "text": "College of Arts and Sciences, and Education",
+        "alignment": "left",
+        "centered": "",
+        "position": "absolute",
+        "offset": -284
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "route": "/programs/beed",
+    "width": 1440,
+    "headings": [
+      {
+        "text": "ELEMENTARY EDUCATION",
         "alignment": "start",
         "centered": "",
         "position": "static",
-        "offset": 0
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/admission-req",
-    "width": 1440,
-    "headings": [
-      {
-        "text": "College Admission Requirements",
-        "alignment": "start",
-        "centered": "",
-        "position": "relative",
-        "offset": -251
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/basic-education-admission-req",
-    "width": 1440,
-    "headings": [
-      {
-        "text": "Basic Education Admission Requirements",
-        "alignment": "start",
-        "centered": "",
-        "position": "relative",
-        "offset": -165
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/faq",
-    "width": 1440,
-    "headings": [
-      {
-        "text": "Frequently Asked Questions",
-        "alignment": "start",
-        "centered": "",
-        "position": "static",
-        "offset": 0
-      }
-    ],
-    "overflow": false
-  },
-  {
-    "route": "/administration",
-    "width": 1440,
-    "headings": [
-      {
-        "text": "Administration",
-        "alignment": "start",
-        "centered": "",
-        "position": "static",
-        "offset": 0
+        "offset": -348
       }
     ],
     "overflow": false

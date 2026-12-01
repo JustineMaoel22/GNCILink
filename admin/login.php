@@ -22,12 +22,16 @@ require __DIR__ . '/../components/auth-page-start.php';
     <input type="hidden" name="csrf_token" value="<?= $e(generateCSRFToken()) ?>">
     <div class="form-group">
         <label class="form-label" for="email">Email Address</label>
-        <input class="form-control" type="email" id="email" name="email" placeholder="you@example.com" autocomplete="username" inputmode="email" maxlength="254" aria-describedby="email-error" required>
+        <div class="auth-input-wrap">
+            <i class="bi bi-envelope auth-input-icon" aria-hidden="true"></i>
+            <input class="form-control" type="email" id="email" name="email" placeholder="you@example.com" autocomplete="username" inputmode="email" maxlength="254" aria-describedby="email-error" required>
+        </div>
         <p class="field-error" id="email-error" aria-live="polite"></p>
     </div>
     <div class="form-group">
         <label class="form-label" for="password">Password</label>
-        <div class="login-password-field">
+        <div class="auth-input-wrap login-password-field">
+            <i class="bi bi-lock auth-input-icon" aria-hidden="true"></i>
             <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="password-error" required>
             <button class="login-password-toggle" type="button" id="show-login-password" aria-label="Show password" aria-controls="password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
         </div>

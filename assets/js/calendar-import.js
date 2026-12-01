@@ -800,7 +800,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('calendarImportSelectValid').addEventListener('click',()=>approve(rows.filter(row=>!row.excluded&&!row.include),true));
     $('ciBack').addEventListener('click',()=>setStep(step-1));$('ciContinue').addEventListener('click',()=>setStep(step+1));document.querySelectorAll('[data-ci-step]').forEach(node=>node.addEventListener('click',()=>setStep(Number(node.dataset.ciStep))));
-    $('calendarImportSeries').addEventListener('change',event=>{$('calendarImportName').required=!event.target.value;$('calendarImportName').disabled=!!event.target.value;});
+    const syncSeriesName=()=>{const revised=!!$('calendarImportSeries').value;$('calendarImportName').required=!revised;$('calendarImportName').disabled=revised;};
+    $('calendarImportSeries').addEventListener('change',syncSeriesName);syncSeriesName();
     async function manageCalendar(operation) {
         if(busy)return;const series=$('calendarManageSeries').value;if(!series){showError('Choose an imported calendar first.');return;}if(token&&dirty&&!(await discardPrompt()))return;busy=true;show('calendarImportError',false);
         try{

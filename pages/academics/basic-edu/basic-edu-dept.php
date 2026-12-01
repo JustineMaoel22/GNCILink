@@ -105,7 +105,7 @@ cePreviewActive();
                 $accent = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($cardDepartment['theme_color'] ?? ''))
                     ? $cardDepartment['theme_color'] : '';
                 ?>
-                <article class="basic-edu-card basic-edu-card--<?= $c['mod'] ?>"<?= ceManageMark('data-ve-department-card="' . (int)$c['dept_id'] . '"') ?> data-reveal="scale" style="--d: <?= ($index % 3) * 100 ?>ms<?= $accent !== '' ? '; --accent: ' . htmlspecialchars($accent, ENT_QUOTES, 'UTF-8') : '' ?>">
+                <a class="basic-edu-card basic-edu-card--<?= $c['mod'] ?>"<?= ceManageMark('data-ve-department-card="' . (int)$c['dept_id'] . '"') ?> data-reveal="scale" style="--d: <?= ($index % 3) * 100 ?>ms<?= $accent !== '' ? '; --accent: ' . htmlspecialchars($accent, ENT_QUOTES, 'UTF-8') : '' ?>" href="<?= htmlspecialchars('/pages/academics/basic-edu/basic-edu-department/' . $c['key'] . '.php') ?>">
                     <div class="basic-edu-card-body">
                         <div class="skeleton-wrap basic-edu-logo-wrap<?= empty($logoUrl) ? ' is-loaded' : '' ?>">
                             <?= basicEducationMedia($logoUrl, $cardDepartment['dept_name'] . ' logo', 'basic-edu-logo', ceManageMark('data-ve-basic-logo-id="' . (int)$cardDepartment['dept_id'] . '"')) ?>
@@ -117,8 +117,8 @@ cePreviewActive();
                         <p class="basic-edu-desc"><?= htmlspecialchars($cardDescription, ENT_QUOTES, 'UTF-8') ?></p>
                         <?php endif; ?>
                     </div>
-                    <a class="basic-edu-btn" href="<?= htmlspecialchars('/pages/academics/basic-edu/basic-edu-department/' . $c['key'] . '.php') ?>">View Department <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                </article>
+                    <span class="basic-edu-btn">View Department <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                </a>
                 <?php endforeach; ?>
             </div>
         </div>

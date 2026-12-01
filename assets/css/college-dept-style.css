@@ -177,7 +177,7 @@
   margin-top: clamp(40px, 5vw, 76px);
 }
 
-.dept-intro-program .dept-hero-copy { min-width: 0; }
+.dept-intro-program .dept-hero-copy { flex: 1 1 auto; min-width: 0; }
 
 .dept-intro-program .dept-hero-logo {
   flex: 0 0 clamp(110px, 12.5vw, 180px);

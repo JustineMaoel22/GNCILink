@@ -1,0 +1,649 @@
+/* =============================================================
+   GNC Admin Panel — Events & Calendar Styles
+   Aligned with GNCI Evergreen & Gold academic identity.
+   Preserves all calendar click/edit, import modal, bulk actions,
+   row icon actions, and data-admin-font-size scaling.
+   ============================================================= */
+
+/* ─── Executive Page Header Banner ─────────────────────────── */
+.gnc-main > .page-header {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border-radius: var(--admin-card-radius);
+    background:
+        radial-gradient(circle at 92% -10%, rgba(234, 186, 59, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 8% 120%, rgba(13, 92, 51, 0.55) 0%, transparent 52%),
+        linear-gradient(135deg, var(--gnc-green) 0%, #0b4f2d 56%, var(--gnc-green-dark) 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(6, 32, 24, 0.16);
+}
+
+.gnc-main > .page-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gnc-gold) 0%, rgba(234, 186, 59, 0.2) 70%, transparent 100%);
+    pointer-events: none;
+}
+
+.gnc-main > .page-header > div:first-child {
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.gnc-main > .page-header h1 {
+    font-size: 1.52rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin: 0;
+}
+
+.gnc-main > .page-header p {
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 720px;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    margin: 6px 0 0;
+}
+
+.gnc-main > .page-header .btn-outline-secondary {
+    min-height: 44px;
+    padding: 0.55rem 1.05rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.gnc-main > .page-header .btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.52);
+    color: #ffffff;
+}
+
+.gnc-main > .page-header .btn-gnc-gold {
+    min-height: 44px;
+    padding: 0.55rem 1.25rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f2ca58 0%, var(--gnc-gold) 100%);
+    color: #072b19;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.gnc-main > .page-header .btn-gnc-gold:hover {
+    background: linear-gradient(135deg, #f6d56f 0%, #f0c345 100%);
+    color: #072b19;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+body.gnc-embedded .gnc-main > .page-header {
+    padding: 18px 20px;
+}
+
+/* ─── Card Chrome & Headers ────────────────────────────────── */
+.gnc-main .data-card {
+    border: 1px solid #dfe7e2;
+    box-shadow: 0 2px 10px rgba(9, 64, 36, 0.05), 0 1px 2px rgba(9, 64, 36, 0.04);
+    overflow: visible;
+}
+
+.gnc-main .data-card > .data-card-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #dfe7e2;
+    border-radius: var(--admin-card-radius) var(--admin-card-radius) 0 0;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfb 100%);
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.gnc-main .data-card-header .data-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #172b20;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gnc-main .data-card-header .data-card-title i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #edf6f0;
+    color: var(--admin-primary);
+    font-size: 0.92rem;
+    margin-right: 0 !important;
+}
+
+.gnc-main .data-card-header .btn-action {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    border-color: #d2ddd6;
+    color: #263d2f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.gnc-main .data-card-header .btn-action:hover {
+    background-color: #edf6f0;
+    border-color: var(--admin-primary);
+    color: var(--admin-primary);
+}
+
+/* ─── Calendar Grid ────────────────────────────────────────── */
+.evt-hint {
+    font-size: 0.78rem;
+    color: #4f6458;
+    background: #f6f9f7;
+    border-bottom: 1px solid #e6ede8;
+    padding: 9px 20px;
+}
+
+.evt-hint i {
+    color: var(--admin-primary);
+    margin-right: 5px;
+}
+
+.evt-calendar-grid {
+    gap: 6px;
+    padding: 16px 20px 20px;
+}
+
+.evt-cal-dow {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: #55695e;
+    padding: 2px 0 8px;
+}
+
+.evt-cal-cell {
+    min-height: 86px;
+    border: 1px solid #e3ebe6;
+    border-radius: 10px;
+    padding: 6px;
+    background: #ffffff;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.evt-cal-cell:hover {
+    background-color: #f3faf5;
+    border-color: #9dc2ad;
+    box-shadow: 0 3px 10px rgba(9, 64, 36, 0.07);
+}
+
+.evt-cal-cell:not(.evt-cal-empty)::after {
+    content: '+';
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--admin-primary);
+    color: var(--gnc-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+    transform: scale(0.85);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.evt-cal-cell:not(.evt-cal-empty):hover::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.evt-cal-empty {
+    border: 1px dashed #ebf0ed;
+    background: #fafcfb;
+}
+
+.evt-cal-empty:hover {
+    background: #fafcfb;
+    border-color: #ebf0ed;
+    box-shadow: none;
+}
+
+.evt-cal-daynum {
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #2a4033;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+}
+
+.evt-cal-today {
+    background: linear-gradient(180deg, #fffdf2 0%, #fff6d6 100%);
+    border: 1.5px solid var(--gnc-gold);
+    box-shadow: inset 0 0 0 1px rgba(234, 186, 59, 0.16);
+}
+
+.evt-cal-today:hover {
+    background: linear-gradient(180deg, #fffbeb 0%, #fff0bd 100%);
+    border-color: #d6a21c;
+}
+
+.evt-cal-today .evt-cal-daynum {
+    background: var(--gnc-gold);
+    color: #072b19;
+    border-radius: 999px;
+}
+
+.evt-cal-pill {
+    font-size: 0.69rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 5px;
+    margin-bottom: 3px;
+    transition: filter 0.14s ease;
+}
+
+.evt-cal-pill:hover {
+    filter: brightness(1.08);
+}
+
+.evt-cal-more {
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: var(--admin-primary);
+    padding-left: 2px;
+}
+
+/* ─── Happening This Month Side Panel ──────────────────────── */
+.evt-month-list {
+    padding: 12px 14px;
+    max-height: 440px;
+}
+
+.evt-month-item {
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.evt-month-item:last-child {
+    margin-bottom: 0;
+}
+
+.evt-month-item:hover,
+.evt-month-item:focus-visible {
+    background-color: #f3f9f5;
+    border-color: #d1e3d8;
+}
+
+.evt-month-item:focus-visible {
+    outline: 3px solid var(--admin-focus);
+    outline-offset: 1px;
+}
+
+.evt-date-chip {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.evt-date-chip-day {
+    font-variant-numeric: tabular-nums;
+}
+
+.evt-month-title {
+    font-size: 0.88rem;
+    color: #172b20;
+}
+
+.evt-month-meta {
+    font-size: 0.76rem;
+    color: #58695f;
+    margin-top: 2px;
+}
+
+.evt-guide {
+    border-top: 1px solid #dfe7e2;
+    background: #f7faf8;
+    border-radius: 0 0 var(--admin-card-radius) var(--admin-card-radius);
+    padding: 12px 18px;
+    font-size: 0.82rem;
+}
+
+.evt-guide summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--admin-primary);
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #edf6f0;
+    border: 1px solid #d1e4d8;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.evt-guide summary:hover {
+    background: #e1f0e6;
+    border-color: var(--admin-primary);
+}
+
+.evt-guide-body {
+    padding-top: 14px;
+    line-height: 1.7;
+}
+
+.evt-guide-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: #55695e;
+    margin-bottom: 6px;
+}
+
+.evt-empty {
+    padding: 40px 16px;
+    color: #58695f;
+}
+
+.evt-empty i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #edf6f0;
+    color: var(--admin-primary);
+    font-size: 1.5rem;
+    opacity: 1;
+}
+
+.evt-empty p {
+    font-size: 0.84rem;
+    color: #58695f;
+}
+
+/* ─── All Events Filters, Bulk Bar & Table ─────────────────── */
+#evtDeptFilter,
+#evtCatFilter,
+.evt-search input {
+    min-height: 38px;
+    border-color: #cfd9d2;
+    background-color: #fbfcfb;
+    border-radius: var(--admin-control-radius);
+    font-size: 0.82rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+#evtDeptFilter:focus,
+#evtCatFilter:focus,
+.evt-search input:focus {
+    background-color: #ffffff;
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 3px rgba(9, 64, 36, 0.12);
+}
+
+.evt-search i {
+    left: 11px;
+    color: #6a7c71;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.evt-search input {
+    padding-left: 32px;
+}
+
+.evt-filters {
+    gap: 8px;
+    padding: 12px 20px;
+    background: #f8faf9;
+    border-bottom: 1px solid #dfe7e2;
+}
+
+.evt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #d1ddd5;
+    background: #ffffff;
+    color: #2f4638;
+    padding: 5px 13px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.evt-chip span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 1px 6px;
+    margin-left: 2px;
+    border-radius: 999px;
+    background: #edf3ef;
+    color: #4f6358;
+    font-size: 0.7rem;
+    opacity: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.evt-chip:hover {
+    background: #eff6f1;
+    border-color: var(--admin-primary);
+    color: var(--admin-primary);
+}
+
+.evt-chip.active {
+    background: linear-gradient(135deg, #f2ca58 0%, var(--gnc-gold) 100%);
+    border-color: #d6a421;
+    color: #072b19;
+    box-shadow: 0 2px 6px rgba(182, 134, 15, 0.22);
+}
+
+.evt-chip.active span {
+    background: rgba(7, 43, 25, 0.14);
+    color: #072b19;
+    opacity: 1;
+}
+
+/* Bulk Action Bar polish inside All Events card */
+.gnc-main .data-card [data-bulk-actions] {
+    background: #f8faf9;
+    border-bottom-color: #dfe7e2 !important;
+    padding: 11px 20px !important;
+    font-size: 0.8rem;
+}
+
+.gnc-main .data-card [data-bulk-actions] label {
+    font-weight: 600;
+    color: #172b20;
+    cursor: pointer;
+}
+
+.gnc-main .data-card [data-bulk-count] {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #edf2ef;
+    color: #58695f !important;
+    font-size: 0.73rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.gnc-main .data-card [data-bulk-delete] {
+    min-height: 36px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+/* Events Table */
+.evt-table thead th {
+    background: #f4f8f5;
+    font-size: 0.71rem;
+    letter-spacing: 0.06em;
+    color: #55695e;
+    padding: 13px 14px;
+    border-bottom: 1px solid #dfe7e2;
+}
+
+.evt-table tbody td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #ebf0ed;
+    transition: background-color 0.14s ease;
+}
+
+.evt-table tbody tr:hover td {
+    background: #f6f9f7;
+}
+
+.evt-row-title {
+    color: #172b20;
+}
+
+.evt-row-sub {
+    font-size: 0.74rem;
+    color: #58695f;
+    margin-top: 3px;
+}
+
+.evt-cat-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+}
+
+.evt-when {
+    font-weight: 600;
+    padding: 2px 9px;
+    background: #edf1ee;
+    color: #4b5d53;
+    margin-top: 4px;
+}
+
+.evt-when-now {
+    background: #165e39;
+    color: #ffffff;
+}
+
+.evt-when-soon {
+    background: #fff2ce;
+    color: #745200;
+}
+
+.evt-table .evt-actions-cell .btn {
+    border-radius: 8px;
+    border-color: #d2ddd6;
+    background-color: #ffffff;
+    color: #2f4638;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.evt-table .evt-actions-cell .btn:hover:not(:disabled) {
+    background-color: #eff6f1;
+    border-color: var(--admin-primary);
+    color: var(--admin-primary);
+}
+
+.evt-table .evt-actions-cell .btn-outline-danger {
+    border-color: #efc8cd;
+    color: #b02a37;
+}
+
+.evt-table .evt-actions-cell .btn-outline-danger:hover:not(:disabled) {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: #ffffff;
+}
+
+/* ─── Responsive Refinements ───────────────────────────────── */
+@media (max-width: 575.98px) {
+    .gnc-main > .page-header {
+        padding: 18px;
+    }
+
+    .gnc-main > .page-header h1 {
+        font-size: 1.32rem;
+    }
+
+    .gnc-main > .page-header > .d-flex .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .evt-calendar-grid {
+        padding: 12px 10px 14px;
+        gap: 4px;
+    }
+
+    .evt-cal-cell {
+        min-height: 56px;
+        padding: 4px;
+        border-radius: 7px;
+    }
+
+    .evt-cal-daynum {
+        min-width: 22px;
+        height: 22px;
+    }
+
+    .evt-hint {
+        padding: 8px 14px;
+    }
+
+    .gnc-main .data-card > .data-card-header {
+        padding: 13px 14px;
+    }
+}
+
+/* ─── Reduced Motion Support ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .gnc-main > .page-header .btn-outline-secondary,
+    .gnc-main > .page-header .btn-gnc-gold,
+    .evt-cal-cell,
+    .evt-cal-cell::after,
+    .evt-cal-pill,
+    .evt-month-item,
+    .evt-guide summary,
+    .evt-chip,
+    .evt-table tbody td,
+    .evt-table .evt-actions-cell .btn {
+        transition: none !important;
+    }
+
+    .gnc-main > .page-header .btn-gnc-gold:hover {
+        transform: none;
+    }
+}

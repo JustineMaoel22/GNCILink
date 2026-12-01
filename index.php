@@ -732,8 +732,25 @@ try {
     <?php if (!empty($heroSlides)): ?>
     <div class="hero-slideshow">
         <?php if (!cePreviewActive()): ?>
+        <div class="home-christmas-lights" aria-hidden="true">
+            <span class="xmas-parol xmas-parol-left"></span>
+            <span class="xmas-bauble xmas-bauble-1"></span>
+            <span class="xmas-bauble xmas-bauble-2"></span>
+            <span class="xmas-bauble xmas-bauble-3"></span>
+            <span class="xmas-bauble xmas-bauble-4"></span>
+            <span class="xmas-parol xmas-parol-right"></span>
+        </div>
         <div class="home-christmas-trees" aria-hidden="true">
-            <span></span><span></span>
+            <div class="xmas-tree-cluster xmas-tree-left">
+                <span class="xmas-tree"></span>
+                <i class="xmas-gift xmas-gift-red"></i>
+                <i class="xmas-gift xmas-gift-gold"></i>
+            </div>
+            <div class="xmas-tree-cluster xmas-tree-right">
+                <i class="xmas-gift xmas-gift-pine"></i>
+                <i class="xmas-gift xmas-gift-red"></i>
+                <span class="xmas-tree"></span>
+            </div>
         </div>
         <?php endif; ?>
         <div class="hero-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -837,6 +854,13 @@ try {
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
+    </div>
+    <?php endif; ?>
+    <?php if (!cePreviewActive()): ?>
+    <div class="home-christmas-greeting" aria-hidden="true">
+        <span class="xmas-holly"></span>
+        <span class="xmas-greeting-text">Season’s Greetings &amp; Merry Christmas from Guagua National Colleges</span>
+        <span class="xmas-holly"></span>
     </div>
     <?php endif; ?>
 

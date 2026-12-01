@@ -20,16 +20,57 @@ document.addEventListener('DOMContentLoaded', function () {
             return slideEl.querySelector('.hero-slide-video');
         }
 
+        function clearAuto() {
+            if (autoTimer !== null) {
+                clearTimeout(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        function scheduleNext() {
+            clearAuto();
+            if (TOTAL <= 1) return; // nothing to rotate to
+
+            const activeVideo = videoIn(slides[current]);
+            if (activeVideo) {
+                // Let the video play all the way to `ended` before advancing.
+                // Keep a fallback timer only in case playback never starts
+                // (e.g., prefers-reduced-motion, blocked autoplay, or load error).
+                if (!activeVideo.paused && !activeVideo.ended) return;
+                autoTimer = setTimeout(() => {
+                    if (slides[current] && videoIn(slides[current]) === activeVideo
+                        && (activeVideo.paused && activeVideo.currentTime === 0 || activeVideo.ended)) {
+                        goTo(current + 1);
+                    }
+                }, INTERVAL);
+                return;
+            }
+
+            autoTimer = setTimeout(() => goTo(current + 1), INTERVAL);
+        }
+
         function goTo(index) {
             const prev  = current;
             current     = (index + TOTAL) % TOTAL;
             if (current === prev) return;
+
+            clearAuto();
 
             const leaving  = slides[prev];
             const entering = slides[current];
 
             const leavingVideo = videoIn(leaving);
             if (leavingVideo) leavingVideo.pause();
+
+            const enteringVideo = videoIn(entering);
+            if (enteringVideo) {
+                if (TOTAL > 1) enteringVideo.loop = false;
+                try {
+                    if (enteringVideo.readyState > 0 || enteringVideo.currentTime > 0) {
+                        enteringVideo.currentTime = 0;
+                    }
+                } catch (_) {}
+            }
 
             leaving.classList.remove('active');
             entering.classList.add('active');
@@ -39,21 +80,35 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (dots[current]) dots[current].classList.add('active');
             }
 
-            const enteringVideo = videoIn(entering);
             if (enteringVideo && !enteringVideo.hasAttribute('data-on-demand')) {
-                enteringVideo.currentTime = 0;
                 enteringVideo.play().catch(() => {});
             }
-        }
 
-        function startAuto() {
-            if (TOTAL <= 1) return; // nothing to rotate to
-            clearInterval(autoTimer);
-            autoTimer = setInterval(() => goTo(current + 1), INTERVAL);
+            scheduleNext();
         }
 
         function resetAuto() {
-            startAuto();
+            scheduleNext();
+        }
+
+        if (TOTAL > 1) {
+            slides.forEach(function (slideEl) {
+                const video = videoIn(slideEl);
+                if (!video) return;
+                // Disable looping when rotating between multiple slides so
+                // the video fires `ended` when it finishes.
+                video.loop = false;
+                video.removeAttribute('loop');
+                video.addEventListener('playing', function () {
+                    if (slides[current] === slideEl) clearAuto();
+                });
+                video.addEventListener('ended', function () {
+                    if (slides[current] === slideEl) goTo(current + 1);
+                });
+                video.addEventListener('error', function () {
+                    if (slides[current] === slideEl) scheduleNext();
+                });
+            });
         }
 
         if (prevBtn) {
@@ -96,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (firstVideo && !firstVideo.hasAttribute('data-on-demand')) firstVideo.play().catch(() => {});
         }
 
-        startAuto();
+        scheduleNext();
     }
 });
 

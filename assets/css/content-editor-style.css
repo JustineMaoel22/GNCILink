@@ -1064,140 +1064,664 @@ body.ve-previewing .ve-dock, body.ve-previewing .ve-tb { display: none !importan
     .ve-drawer { animation: none; }
 }
 
-.ve-top .ve-tool, .ve-top .ve-btn, .ve-top .ve-sub, .ve-top .ve-menu > summary { height: 44px; font-size: 14px; border-radius: 8px; }
-.ve-top .ve-tool { min-width: 44px; padding-inline: 12px; justify-content: center; }
-.ve-top #veBack { background: transparent; border-color: var(--ve-line); }
-.ve-top #veBack:hover { background: #f1f5f2; }
-.ve-top .ve-devices button { width: 44px; height: 38px; }
-.ve-top .ve-devices button:hover { color: var(--ve-green); background: #e4ebe6; }
-.ve-top .ve-devices button.active { background: white; box-shadow: 0 1px 4px #183c2926; }
-.ve-top .ve-presence { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ve-top .ve-presence > .ve-btn { background: #e8f2eb; border-color: #b5cfbd; color: #164d2b; }
-.ve-top .ve-presence > .ve-btn:hover:not(:disabled) { background: #d8eadd; border-color: #316b45; }
-.ve-top #veSaveDraft { background: #fff; border-color: #82978a; color: #254532; }
-.ve-top #vePrimary { background: var(--ve-green); color: #fff; border: 1px solid var(--ve-green); min-width: 112px; }
-.ve-top #vePrimary:hover:not(:disabled) { filter: brightness(.92); }
-.ve-top :is(button,a,select,summary):focus-visible { outline: 3px solid #257947; outline-offset: 3px; }
-.ve-top :is(button,select):disabled { opacity: 1; color: #7b857f; background: #f0f2f0; border-color: #e0e5e1; cursor: not-allowed; }
-.ve-top #vePrimary:disabled { color: #78847c; background: #e4eae6; border-color: #d6ded9; }
-.ve-top .ve-tool span { display: inline; }
-.ve-top .ve-presence > .ve-btn.is-editing { background: #185a34; color: #fff; border-color: #185a34; }
-.ve-top .ve-presence > .ve-btn.is-editing:hover:not(:disabled) { background: #104528; }
-.ve-top #vePresenceButton { gap: 6px; font-size: 13px; }
-.ve-top #vePresenceButton::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #27834b; flex: none; }
-.ve-top #vePresenceButton.is-offline::before { background: #8b928d; }
-.ve-top .ve-history-tools { background: transparent; padding: 0; gap: 2px; }
-.ve-top .ve-history-tools button:disabled { background: transparent; border-color: transparent; color: #8a928d; }
-.ve-top .ve-history-tools button:not(:disabled) { color: #204b31; background: #edf3ef; }
-.ve-top .ve-history-tools button:hover:not(:disabled) { background: #dcebe1; }
-.ve-top .ve-devices button.active { background: #dceee2; color: #114d2a; box-shadow: inset 0 0 0 1px #78a58a; }
-.ve-top [aria-busy="true"] { cursor: progress; }
-.ve-top [aria-busy="true"]::after { content: ''; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: veSpin .8s linear infinite; }
-
-/* Visual Editor workspace rows */
+/* ══════════════════════════════════════════════════════════════════════
+   Visual Editor Toolbar — GNCI Evergreen & Gold Studio Chrome
+   Row 1 (.ve-main-row): Deep Evergreen workspace bar + Gold Publish CTA
+   Row 2 (.ve-actions):  Compact alabaster editing ribbon (presence, history, settings)
+   ══════════════════════════════════════════════════════════════════════ */
 .ve-top {
     display: block;
     position: sticky;
     top: 0;
     padding: 0;
     min-height: 0;
-    box-shadow: none;
+    background: transparent;
+    border-bottom: 0;
+    box-shadow: 0 4px 16px rgba(6, 32, 24, 0.1);
 }
-.ve-main-row, .ve-top .ve-actions {
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-}
+
+/* ─── Row 1: Studio Header Bar (Deep Evergreen) ────────────── */
 .ve-main-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px;
+    background:
+        radial-gradient(circle at 6% -60%, rgba(234, 186, 59, 0.2) 0%, transparent 32%),
+        radial-gradient(circle at 96% 120%, rgba(16, 106, 60, 0.42) 0%, transparent 36%),
+        linear-gradient(180deg, #0b4f2d 0%, var(--ve-green, #094024) 64%, #062b18 100%);
+    color: #ffffff;
+    border-bottom: 2px solid var(--ve-gold, #eaba3b);
 }
-.ve-top .ve-actions {
-    justify-content: flex-start;
-    margin: 0;
-    background: #fafbf9;
-    border-top: 1px solid var(--ve-line);
+
+.ve-main-row .ve-tool,
+.ve-main-row .ve-btn,
+.ve-main-row .ve-sub,
+.ve-main-row .ve-menu > summary {
+    height: 38px;
+    font-size: 13.5px;
+    border-radius: 9px;
 }
-.ve-edit-tools, .ve-history-tools, .ve-settings-tools,
-.ve-workspace, .ve-workspace-links, .ve-save-tools {
+
+.ve-main-row .ve-tool {
+    min-width: 38px;
+    padding-inline: 11px;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.9);
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.ve-main-row .ve-tool:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+.ve-main-row .ve-tool.is-on {
+    background: rgba(234, 186, 59, 0.2);
+    border-color: rgba(234, 186, 59, 0.55);
+    color: #ffe8a3;
+}
+
+.ve-main-row #veBack {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.ve-main-row #veBack i {
+    color: var(--ve-gold, #eaba3b);
+}
+
+.ve-main-row #veBack:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(234, 186, 59, 0.55);
+    color: #ffffff;
+}
+
+.ve-top .ve-navigation {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
+}
+
+.ve-top .ve-navigation .ve-menu {
+    flex: 0 1 230px;
+}
+
+.ve-top .ve-navigation .ve-menu > summary {
+    width: 100%;
+    padding-inline: 12px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ve-top .ve-navigation .ve-menu > summary > i:first-child {
+    color: var(--ve-gold, #eaba3b);
+}
+
+.ve-top .ve-navigation .ve-menu > summary:hover {
+    background: rgba(255, 255, 255, 0.17);
+    border-color: rgba(255, 255, 255, 0.34);
+    color: #ffffff;
+}
+
+.ve-top .ve-navigation .ve-menu[open] > summary {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: var(--ve-gold, #eaba3b);
+    color: #ffffff;
+}
+
+.ve-top .ve-caret {
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.72);
+    opacity: 1;
+}
+
+.ve-top .ve-menu-list {
+    top: 45px;
+    border-color: #d6e2da;
+    box-shadow: 0 20px 48px rgba(4, 24, 15, 0.28), 0 4px 12px rgba(4, 24, 15, 0.1);
+}
+
+.ve-top .ve-navigation .ve-sub {
+    flex: 0 1 225px;
+    min-width: 90px;
+    max-width: 225px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    padding: 0 11px;
+}
+
+.ve-top .ve-navigation .ve-sub:hover {
+    background: rgba(255, 255, 255, 0.17);
+    border-color: rgba(255, 255, 255, 0.34);
+}
+
+.ve-top .ve-navigation .ve-sub option {
+    background: #ffffff;
+    color: var(--ve-ink);
+}
+
+/* Segmented Viewport Switcher */
+.ve-top .ve-devices {
+    margin: 0;
+    justify-self: center;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+    background: rgba(4, 24, 14, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.ve-top .ve-devices button {
+    width: 38px;
+    height: 32px;
+    border-radius: 7px;
+    color: rgba(255, 255, 255, 0.72);
+    transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.ve-top .ve-devices button:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.ve-top .ve-devices button.active {
+    background: #ffffff;
+    color: var(--ve-green, #094024);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+/* Workspace & Save/Publish Actions */
+.ve-workspace {
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.ve-save-tools {
+    justify-content: flex-end;
+    gap: 8px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ve-top #veSaveDraft,
+.ve-top #veSecondary {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #ffffff;
+    padding-inline: 14px;
+    font-weight: 600;
+}
+
+.ve-top #veSaveDraft:hover:not(:disabled),
+.ve-top #veSecondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #ffffff;
+}
+
+.ve-top #veSaveDraft:disabled,
+.ve-top #veSecondary:disabled {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.44);
+}
+
+.ve-top #vePrimary {
+    min-width: 112px;
+    padding-inline: 16px;
+    background: linear-gradient(180deg, #f4cd65 0%, var(--ve-gold, #eaba3b) 100%);
+    border: 1px solid #d4a124;
+    color: #0b2d1a;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.ve-top #vePrimary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f8d87f 0%, #f0c34a 100%);
+    border-color: #e4b436;
+    color: #072213;
+    filter: none;
+}
+
+.ve-top #vePrimary:disabled {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.48);
+    box-shadow: none;
+}
+
+.ve-main-row :is(button, a, select, summary):focus-visible {
+    outline: 3px solid var(--ve-gold, #eaba3b);
+    outline-offset: 2px;
+}
+
+/* ─── Row 2: Compact Editing Ribbon ────────────────────────── */
+.ve-top .ve-actions {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 7px 16px;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8f6 100%);
+    border-top: 0;
+    border-bottom: 1px solid #d7e2db;
+}
+
+.ve-actions .ve-tool,
+.ve-actions .ve-btn {
+    height: 34px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.ve-actions .ve-tool {
+    min-width: 34px;
+    padding-inline: 10px;
+    justify-content: center;
+}
+
+.ve-actions :is(button, a, select, summary):focus-visible {
+    outline: 3px solid #dba928;
+    outline-offset: 2px;
+}
+
+.ve-edit-tools,
+.ve-history-tools,
+.ve-settings-tools,
+.ve-workspace,
+.ve-workspace-links,
+.ve-save-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
 }
-.ve-settings-tools, .ve-save-tools { flex-wrap: wrap; }
-.ve-settings-tools { margin-left: auto; justify-content: flex-end; }
-.ve-history-tools { border-left: 1px solid var(--ve-line); padding-left: 8px; }
-.ve-workspace { justify-content: flex-end; gap: 8px; }
-.ve-save-tools { justify-content: flex-end; gap: 8px; }
-.ve-top .ve-navigation { display: flex; gap: 8px; }
-.ve-top .ve-navigation .ve-menu { flex: 0 1 215px; }
-.ve-top .ve-navigation .ve-menu > summary { width: 100%; }
-.ve-top .ve-navigation .ve-sub { flex: 0 1 220px; min-width: 90px; max-width: 220px; }
-.ve-top .ve-devices { margin: 0; justify-self: center; }
-.ve-top .ve-devices button { width: 40px; height: 34px; }
-.ve-top .ve-tool, .ve-top .ve-btn, .ve-top .ve-sub, .ve-top .ve-menu > summary { height: 40px; }
-.ve-top .ve-tool { min-width: 40px; }
-.ve-top #veSaveDraft:hover:not(:disabled) { background: #edf4ef; }
-.ve-top #veSaveDraft:disabled { background: #f1f3f1; color: #727f76; border-color: var(--ve-line); }
-.ve-workspace-more { position: relative; }
-.ve-workspace-more > summary { display: none; list-style: none; }
-.ve-workspace-more > summary::-webkit-details-marker { display: none; }
-@media (max-width: 1150px) {
-    .ve-main-row { grid-template-columns: minmax(0, 1fr) auto auto; }
-    .ve-top :is(#veBack, #veOutlineBtn, .ve-history-tools .ve-tool, .ve-settings-tools .ve-tool) span { display: none; }
+
+.ve-settings-tools,
+.ve-save-tools {
+    flex-wrap: wrap;
 }
+
+.ve-settings-tools {
+    margin-left: auto;
+    justify-content: flex-end;
+}
+
+.ve-top .ve-presence {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ve-top .ve-presence > .ve-btn {
+    padding-inline: 14px;
+    background: linear-gradient(180deg, #0e5c34 0%, var(--ve-green, #094024) 100%);
+    border: 1px solid #07331d;
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(9, 64, 36, 0.22);
+}
+
+.ve-top .ve-presence > .ve-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #116b3d 0%, #0b4e2c 100%);
+    border-color: #062a17;
+    color: #ffffff;
+}
+
+.ve-top .ve-presence > .ve-btn.is-editing {
+    background: #e6f4ec;
+    border-color: #7ab38f;
+    color: #0d4b29;
+    box-shadow: none;
+}
+
+.ve-top .ve-presence > .ve-btn.is-editing:hover:not(:disabled) {
+    background: #d5ecde;
+    border-color: #468a61;
+    color: #093a1f;
+}
+
+.ve-top .ve-presence > .ve-btn + .ve-btn {
+    background: #fff7e2;
+    border-color: #e4c46f;
+    color: #6b4b08;
+    box-shadow: none;
+}
+
+.ve-top .ve-presence > .ve-btn + .ve-btn:hover:not(:disabled) {
+    background: #fdecc1;
+    border-color: #cfa43a;
+    color: #513804;
+}
+
+.ve-top #vePresenceButton {
+    gap: 7px;
+    padding-inline: 11px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #d6e2da;
+    color: #234030;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.ve-top #vePresenceButton:hover {
+    background: #edf4ef;
+    border-color: #a9c2b2;
+    color: var(--ve-green);
+}
+
+.ve-top #vePresenceButton::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    flex: none;
+}
+
+.ve-top #vePresenceButton.is-offline::before {
+    background: #8b928d;
+    box-shadow: none;
+}
+
+/* History (Undo / Redo) */
+.ve-top .ve-history-tools {
+    border-left: 1px solid #d7e2db;
+    padding: 0 0 0 10px;
+    background: transparent;
+    gap: 4px;
+}
+
+.ve-top .ve-history-tools button:disabled {
+    background: transparent;
+    border-color: transparent;
+    color: #93a198;
+}
+
+.ve-top .ve-history-tools button:not(:disabled) {
+    color: #184a2f;
+    background: #ffffff;
+    border-color: #d3e0d7;
+}
+
+.ve-top .ve-history-tools button:hover:not(:disabled) {
+    background: #e6f2ea;
+    border-color: #99baa6;
+    color: var(--ve-green);
+}
+
+/* Right-side Settings & Draft Controls */
+.ve-settings-tools .ve-tool,
+.ve-settings-tools .ve-btn {
+    background: #ffffff;
+    border: 1px solid #d6e2da;
+    color: #213c2d;
+}
+
+.ve-settings-tools .ve-tool:hover:not(:disabled),
+.ve-settings-tools .ve-btn:hover:not(:disabled) {
+    background: #edf5ef;
+    border-color: #a6c0b0;
+    color: var(--ve-green);
+}
+
+.ve-settings-tools .ve-tool.is-on {
+    background: #e2f2e7;
+    border-color: #82b595;
+    color: var(--ve-green);
+}
+
+.ve-settings-tools .ve-tool-danger {
+    color: #b42318;
+    border-color: #f0c9c6;
+    background: #fff7f7;
+}
+
+.ve-settings-tools .ve-tool-danger:hover:not(:disabled) {
+    background: #fde8e8;
+    border-color: #df9b96;
+    color: #911b12;
+}
+
+.ve-top :is(button, select):disabled {
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.ve-actions :is(button, select):disabled {
+    color: #839188;
+    background: #eef2ef;
+    border-color: #dde4df;
+}
+
+.ve-top .ve-tool span {
+    display: inline;
+}
+
+.ve-top [aria-busy="true"] {
+    cursor: progress;
+}
+
+.ve-top [aria-busy="true"]::after {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: veSpin .8s linear infinite;
+}
+
+/* Workspace overflow menu */
+.ve-workspace-more {
+    position: relative;
+}
+
+.ve-workspace-more > summary {
+    display: none;
+    list-style: none;
+}
+
+.ve-workspace-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+@media (max-width: 1150px) {
+    .ve-main-row {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .ve-top :is(#veBack, #veOutlineBtn, .ve-history-tools .ve-tool, .ve-settings-tools .ve-tool) span {
+        display: none;
+    }
+}
+
 @media (max-width: 900px) {
-    .ve-workspace-more > summary { display: inline-flex; padding: 0; }
-    .ve-workspace-more[open] > summary { background: #e6f2ea; }
+    .ve-main-row .ve-workspace-more > summary {
+        display: inline-flex;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+    }
+
+    .ve-main-row .ve-workspace-more[open] > summary {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: var(--ve-gold, #eaba3b);
+    }
+
     .ve-workspace-links {
         position: absolute;
         z-index: 24;
         top: calc(100% + 6px);
         right: 0;
-        min-width: 136px;
-        padding: 4px;
-        border: 1px solid var(--ve-line);
-        border-radius: 8px;
-        background: #fff;
-        box-shadow: 0 6px 18px #183c2920;
+        min-width: 148px;
+        padding: 5px;
+        border: 1px solid #d6e2da;
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: 0 12px 32px rgba(4, 24, 15, 0.24);
         flex-direction: column;
         align-items: stretch;
     }
-    .ve-top .ve-workspace-links .ve-tool { justify-content: flex-start; }
+
+    .ve-main-row .ve-workspace-links .ve-tool {
+        justify-content: flex-start;
+        color: var(--ve-ink);
+        border-color: transparent;
+    }
+
+    .ve-main-row .ve-workspace-links .ve-tool:hover {
+        background: #edf5ef;
+        border-color: transparent;
+        color: var(--ve-green);
+    }
+
+    .ve-save-tools {
+        padding-left: 4px;
+        border-left: 0;
+    }
 }
+
 @media (max-width: 740px) {
-    .ve-main-row { grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
-    .ve-main-row, .ve-top .ve-actions { padding: 6px 8px; }
-    .ve-top .ve-navigation { grid-column: 1 / -1; }
-    .ve-top .ve-navigation .ve-menu { flex: 1 1 140px; }
-    .ve-top .ve-navigation .ve-sub { flex: 1 1 140px; max-width: none; }
-    .ve-top .ve-devices { justify-self: start; }
-    .ve-top .ve-devices button { width: 36px; }
-    .ve-top .ve-actions { gap: 6px; }
-    .ve-top .ve-actions .ve-btn { flex: 0 1 auto; font-size: 13px; padding-inline: 10px; }
-    .ve-top .ve-presence { gap: 4px; }
+    .ve-main-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 6px;
+        padding: 7px 10px;
+    }
+
+    .ve-top .ve-actions {
+        padding: 6px 10px;
+        gap: 6px;
+    }
+
+    .ve-top .ve-navigation {
+        grid-column: 1 / -1;
+    }
+
+    .ve-top .ve-navigation .ve-menu {
+        flex: 1 1 140px;
+    }
+
+    .ve-top .ve-navigation .ve-sub {
+        flex: 1 1 140px;
+        max-width: none;
+    }
+
+    .ve-top .ve-devices {
+        justify-self: start;
+    }
+
+    .ve-top .ve-devices button {
+        width: 34px;
+    }
+
+    .ve-top .ve-actions .ve-btn {
+        flex: 0 1 auto;
+        font-size: 12.5px;
+        padding-inline: 10px;
+    }
+
+    .ve-top .ve-presence {
+        gap: 5px;
+    }
 }
+
 @media (max-width: 480px) {
-    .ve-top .ve-workspace { grid-column: 2; gap: 4px; min-width: 0; }
-    .ve-top .ve-save-tools { gap: 4px; }
-    .ve-top .ve-save-tools .ve-btn { padding-inline: 8px; font-size: 12px; }
-    .ve-top #vePrimary { min-width: 0; }
-    .ve-top .ve-navigation .ve-menu > summary { padding-inline: 8px; }
+    .ve-top .ve-workspace {
+        grid-column: 2;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .ve-top .ve-save-tools {
+        gap: 4px;
+        padding-left: 0;
+    }
+
+    .ve-top .ve-save-tools .ve-btn {
+        padding-inline: 9px;
+        font-size: 12px;
+    }
+
+    .ve-top #vePrimary {
+        min-width: 0;
+    }
+
+    .ve-top .ve-navigation .ve-menu > summary {
+        padding-inline: 9px;
+    }
+
     .ve-top .ve-navigation .ve-menu > summary > i:first-child,
-    .ve-top #vePresenceButton .ve-presence-label { display: none; }
-    .ve-top .ve-history-tools { padding-left: 4px; }
-    .ve-top .ve-devices button { width: 32px; }
+    .ve-top #vePresenceButton .ve-presence-label {
+        display: none;
+    }
+
+    .ve-top .ve-history-tools {
+        padding-left: 6px;
+    }
+
+    .ve-top .ve-devices button {
+        width: 32px;
+    }
 }
+
 @media (max-width: 400px) {
-    .ve-top .ve-workspace { flex-wrap: wrap; }
-    .ve-top .ve-save-tools { flex: 0 1 auto; }
-    .ve-top #veSaveDraft i { display: none; }
+    .ve-top .ve-workspace {
+        flex-wrap: wrap;
+    }
+
+    .ve-top .ve-save-tools {
+        flex: 0 1 auto;
+    }
+
+    .ve-top #veSaveDraft i {
+        display: none;
+    }
 }
+
 @media (max-height: 600px) {
-    .ve-top { max-height: 50dvh; overflow-y: auto; }
-    .ve-top .ve-menu-list { position: fixed; top: 54px; left: 8px; max-height: 45dvh; max-width: calc(100vw - 16px); }
-    .ve-top .ve-workspace-links { position: fixed; top: 54px; right: 8px; }
+    .ve-top {
+        max-height: 50dvh;
+        overflow-y: auto;
+    }
+
+    .ve-top .ve-menu-list {
+        position: fixed;
+        top: 54px;
+        left: 8px;
+        max-height: 45dvh;
+        max-width: calc(100vw - 16px);
+    }
+
+    .ve-top .ve-workspace-links {
+        position: fixed;
+        top: 54px;
+        right: 8px;
+    }
 }
-@media (prefers-reduced-motion: reduce) { .ve-top [aria-busy="true"]::after { animation: none; } }
-@media (min-width: 1025px) { .ve-top .ve-presence-panel { left: 0; right: auto; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .ve-top [aria-busy="true"]::after {
+        animation: none;
+    }
+}
+
+@media (min-width: 1025px) {
+    .ve-top .ve-presence-panel {
+        left: 0;
+        right: auto;
+    }
+}

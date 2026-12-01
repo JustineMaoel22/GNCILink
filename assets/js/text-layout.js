@@ -115,11 +115,15 @@
             const naturalHeight=isMedia(el)?boxHeight:Math.max(r.height,boxHeight);
             const left=clamp(box.centerX?b.left+(b.width-w)/2:origin.left+box.x*b.width/100,b.left,Math.max(b.left,b.right-w));
             const top=clamp(origin.top+box.y*b.height/100,b.top,Math.max(b.top,b.bottom-naturalHeight));
-            Object.assign(el.style,{position:'absolute',display:'block',boxSizing:'border-box',margin:'0',left:(left-origin.left)+'px',top:(top-origin.top)+'px',width:w+'px',maxWidth:'none',height:'auto',minHeight:boxHeight+'px',overflow:'visible',overflowWrap:'anywhere',animation:'none',transition:'none'});
+            Object.assign(el.style,{position:'absolute',display:'block',boxSizing:'border-box',margin:'0',left:(left-origin.left)+'px',top:(top-origin.top)+'px',width:w+'px',minWidth:isMedia(el)?'0':'min-content',maxWidth:isMedia(el)?'none':Math.max(w,b.right-left)+'px',height:'auto',minHeight:boxHeight+'px',overflow:'visible',overflowWrap:'break-word',animation:'none',transition:'none'});
             if(isMedia(el))Object.assign(el.style,{height:box.h+'px',minHeight:'0',maxHeight:'none',objectFit:'contain'});
             else applyFont(el,box);
             // Wrapping text may be taller than its old box; never clip its contents.
             const actual=rect(el);
+            if(!isMedia(el)&&actual.right>b.right+1&&actual.width<=b.width){
+                const clampedLeft=clamp(box.centerX?b.left+(b.width-actual.width)/2:b.right-actual.width,b.left,Math.max(b.left,b.right-actual.width));
+                el.style.left=(clampedLeft-origin.left)+'px';
+            }
             if(actual.bottom>b.bottom && actual.height<=b.height)el.style.top=(b.bottom-actual.height-origin.top)+'px';
         });
         if(controller)controller.refresh();
@@ -212,8 +216,14 @@
             const current=settings[id]?.[mode()];
             if(delta===null){if(!current||!('fontSize' in current))return;const box=Object.assign({},current);delete box.fontSize;commit(box,false);return;}
             const r=rect(selected),b=rect(section(placed.get(selected)?.wrap||selected));
-            const box=Object.assign({x:0,y:0,w:clamp(r.width/b.width*100,1,100),h:r.height/headingScale(selected)},current||{});
-            box.fontSize=clamp(Math.round((parseFloat(getComputedStyle(selected).fontSize)+delta)/headingScale(selected)*100)/100,8,200);
+            const prevSize=parseFloat(getComputedStyle(selected).fontSize);
+            const scale=headingScale(selected);
+            const box=Object.assign({x:0,y:0,w:clamp(r.width/b.width*100,1,100),h:r.height/scale},current||{});
+            if(delta>0&&prevSize>0&&Number.isFinite(box.w)){
+                const ratio=(prevSize+delta)/prevSize;
+                if(ratio>1)box.w=clamp(box.w*ratio,1,100);
+            }
+            box.fontSize=clamp(Math.round((prevSize+delta)/scale*100)/100,8,200);
             commit(box);
         }
         function begin(event,dir){

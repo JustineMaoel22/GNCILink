@@ -1,24 +1,21 @@
-## [1.0.0] - 12-1-2026
+## [1.1.0] - 12-1-2026
 
 ### Added
-- Added view-only presence and tab-bound editing reservations to the Content Editor, with guarded saves and clearer recovery when another editor holds the page.
-- Added private draft saving and reopening for the Mirror and Content Editor News and Announcements workflows, including draft filters, dashboard summaries, and explicit submission for approval.
-- Added configurable GroqCloud chatbot support with fallback models, cached standalone answers keyed to live GNCI content, and improved tuition PDF retrieval, citations, and quota protections.
-- Added shared media delivery for optimized WebP image uploads while retaining verified originals, strict H.264/AAC MP4 validation, video poster support, and on-demand video loading.
-- Added holiday decorations to the public homepage, limited to the live page and excluded from editor previews.
-- Added an announcement thumbnail fallback and a colors-only department manager view.
+- Added a dedicated stylesheet (`assets/css/admin-events.css`) for the Events & Calendar admin page, cache-busted via `filemtime()`.
+- Added semantic `data-stat-type` attributes to Admin Dashboard KPI stat cards for color-coded visual accents.
+- Added expanded homepage Christmas decorations (hero twinkling string lights, swaying Filipino Parol star lanterns, hanging jewel baubles, wrapped gift boxes beside the Christmas trees, a Season's Greetings holiday ribbon banner, holly accents on the pinned showcase and President's portrait card, festive program frames, and twinkling footer lights), active December 1–31 and excluded from Content Editor previews.
 
 ### Changed
-- Reorganized the visual editor toolbar into navigation, preview, workspace, collaboration, history, and settings groups, with clearer accessible labels and responsive styling.
-- Standardized square corners across public site surfaces and refined spacing and image placeholders on several public pages.
-- Updated the campus navigator's homepage presentation and corrected the Office of Student Affairs portal link.
-- Updated shared image and profile-picture handling to use the media pipeline and support compact WebP avatars.
-- Restricted newly uploaded hero and program banner videos to validated MP4 files and deferred loading until needed.
+- Redesigned the Admin Panel navigation shell, including the evergreen sidebar (layered brand header, refined group labels, gold active pills, and styled notification badges) and frosted topbar/navbar (breadcrumb hierarchy, bordered action tiles, notifications dropdown, and profile pill menu).
+- Upgraded the Admin Dashboard with an executive evergreen-and-gold header banner, color-coded KPI stat cards, refined quick-action tiles, and cleaner recent activity/pending review panels.
+- Redesigned the Announcements, News, and Facebook Posts admin pages with consistent executive headers, pinned-slot summary cards, upgraded filter toolbars, hover-accented tables, and responsive mobile cards.
+- Redesigned the Events & Calendar admin page and the Import Calendar of Activities modal (header stepper, callouts, dropzone, and form controls).
+- Redesigned the Approvals / My Submissions queue, Users management page, Activity Logs view, Help / User Guide, and Settings pages to follow a unified GNCI Evergreen & Gold design system while preserving all existing permissions, forms, font-size scaling (`data-admin-font-size`), and reduced-motion accessibility.
+- Updated the homepage hero slideshow so video slides play to completion (`ended`) before advancing to the next slide, with a 10-second fallback timer if autoplay is unavailable or reduced motion is enabled.
+- Removed the overlay Play/Pause background video button (`.media-play-control`) from hero video slides while keeping on-demand loading and active-slide autoplay intact.
+- Upgraded the Cian AI Assistant chatbot UI (`chatbot/chatbot.css`) with an evergreen-and-gold header, framed privacy consent card, full-width primary CTA, refined message bubbles, gold-accented suggestion chips, and status allowance bar while preserving all chat functionality.
 
 ### Bug Fixes
-- Fixed category filtering and draft/list behavior across News, Announcements, and Facebook posts, including secondary-category matches without duplicate results.
-- Fixed editor draft and reservation edge cases, including restored drafts, page identity checks, stale saves, and dashboard links for drafts and pending review.
-- Fixed image upload and replacement handling, including profile pictures, unsupported image selections, and preserving previously chosen files after cancelled or invalid replacements.
-- Fixed chatbot retrieval and configuration handling for published tuition schedules, provider errors, and cached answers after content changes.
-- Fixed public video slides and campus map presentation across the homepage and program pages.
-
+- Fixed the Calendar Name input (`#calendarImportName`) in the Import Calendar modal not displaying typed text cleanly by adding explicit `type="text"`, correcting disabled/text/caret styling rules, and synchronizing series-name field state on load.
+- Fixed a Bootstrap 5 table cell `box-shadow` transition conflict on Activity Logs row hover that caused a green flash in the first column.
+- Fixed portrait framing (`object-position: center top`) on the Developers Corner team cards so taller portraits are no longer cropped at the top of the head.
