@@ -32,9 +32,9 @@ function mediaImageValidate(string $path): array {
     }
     $limitText = trim(ini_get('memory_limit'));
     $limit = (float)$limitText * match (strtolower(substr($limitText, -1))) { 'g'=>1073741824, 'm'=>1048576, 'k'=>1024, default=>1 };
-    $estimate = $info[0] * $info[1] * 12 + 16 * 1024 * 1024;
+    $estimate = $info[0] * $info[1] * 5 + 16 * 1024 * 1024;
     if (max($info[0], $info[1]) > 20000 || $info[0] * $info[1] > mediaUploadLimit('MEDIA_IMAGE_MAX_PIXELS', 40000000)
-        || ($limit > 0 && memory_get_usage(true) + $estimate > $limit)) {
+        || ($limit > 0 && memory_get_usage() + $estimate > $limit)) {
         throw new InvalidArgumentException('This image needs too much memory. Please upload a smaller image.');
     }
     $decoder = [IMAGETYPE_JPEG=>'imagecreatefromjpeg', IMAGETYPE_PNG=>'imagecreatefrompng', IMAGETYPE_WEBP=>'imagecreatefromwebp', IMAGETYPE_GIF=>'imagecreatefromgif'][$info[2]];

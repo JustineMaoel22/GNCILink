@@ -281,7 +281,7 @@ function imageUploadPrepare(?array $file): ?array {
         mediaImageRememberOriginal($path);
         $originalHash = hash_file('sha256', $path);
         // Keep dimensions and already encoded WebP unless a saved-size limit requires resizing.
-        if ($file['size'] > IMAGE_UPLOAD_MAX_BYTES && $info[2] !== IMAGETYPE_WEBP) imageUploadOptimizePath($path);
+        if ($file['size'] > IMAGE_UPLOAD_MAX_BYTES || ($info[0] * $info[1] > 8000000 && $info[2] !== IMAGETYPE_WEBP)) imageUploadOptimizePath($path);
         $newHash = hash_file('sha256', $path);
         $GLOBALS['imageUploadOriginalHashes'][$newHash] = $GLOBALS['imageUploadOriginalHashes'][$originalHash] ?? $originalHash;
         $file['size'] = filesize($path);

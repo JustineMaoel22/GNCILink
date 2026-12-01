@@ -213,6 +213,27 @@
 
         var selectedFile = input.files[0];
         if (selectedFile.size > 5 * 1024 * 1024) {
+            if (window.GNCImageUpload && typeof window.GNCImageUpload.optimize === 'function') {
+                open('<div class="pc-spin"></div><p>Optimizing photo to 5 MB&hellip;</p>', false);
+                window.GNCImageUpload.optimize(selectedFile).then(function (optimized) {
+                    if (!optimized || optimized.size > 5 * 1024 * 1024) {
+                        input.value = '';
+                        showRejected('invalid_image', 'The photo could not be optimized to 5 MB. Please choose a smaller image.');
+                        return;
+                    }
+                    var transfer = new DataTransfer();
+                    transfer.items.add(optimized);
+                    input.files = transfer.files;
+                    close();
+                    input._gncInternalChange = true;
+                    try { input.dispatchEvent(new Event('change', { bubbles: true })); }
+                    finally { input._gncInternalChange = false; }
+                }).catch(function (err) {
+                    input.value = '';
+                    showRejected('invalid_image', (err && err.message) || 'The photo could not be optimized to 5 MB. Please choose a smaller image.');
+                });
+                return;
+            }
             input.value = '';
             showRejected('invalid_image', 'The photo is too large. Maximum size is 5 MB.');
             return;
