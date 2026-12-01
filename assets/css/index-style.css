@@ -218,13 +218,11 @@
     background-color: rgba(255,255,255,0.4);
     display: block;
     cursor: pointer;
-    transition: width 0.3s ease, background-color 0.3s ease, border-radius 0.3s ease;
+    transition: background-color 0.3s ease;
 }
 
 .hero-dots span.active {
     background-color: var(--gnc-gold);
-    width: 28px;
-    border-radius: 4px;
 }
 
 
@@ -1375,7 +1373,7 @@ a.gnc-programs-count:hover {
     max-width: 1200px;
     margin: 0 auto;
     border: 0;
-    border-radius: 18px;
+    border-radius: 0;
     background: #F9F6F1;
     /* Leave room for the directory, map toolbar and route status on phones. */
     height: clamp(760px, 95svh, 900px);
@@ -1385,7 +1383,6 @@ a.gnc-programs-count:hover {
     .gnc-campus-map { padding-top: 2rem !important; }
     .gnc-campus-map .container { padding-left: 8px; padding-right: 8px; }
     .gnc-campus-map .text-center { padding: 0 8px; }
-    .gnc-map-frame { border-radius: 14px; }
 }
 /* tablets: use the available width for the directory and map */
 @media (min-width: 576px) and (max-width: 991.98px) {

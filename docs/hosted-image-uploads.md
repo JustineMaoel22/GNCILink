@@ -1,5 +1,10 @@
 # Admin image uploads
 
+**Server storage update:** [media-optimization.md](media-optimization.md) describes
+the centralized WebP pipeline, retained originals, strict MP4 upload checks and
+on-demand video delivery. It supersedes the server format/dimension behavior
+below; the browser-side optimizer and PHP request-limit guidance still apply.
+
 Saved images are limited to 5 MB (5,242,880 bytes). Larger static JPG, PNG and WebP
 photos are optimized in the browser before staging or uploading, retaining their
 format and transparency. Oversized photos are resized to at most 2560 pixels on

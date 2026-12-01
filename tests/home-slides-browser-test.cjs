@@ -7,7 +7,7 @@ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'gnci-home-slides-'));
 const browser=spawn(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,message){for(let end=Date.now()+30000;Date.now()<end;){if(await fn())return;await delay(100);}throw Error(message);}
-let socket;
+let socket,releaseEditing=async()=>{};
 // Keep the real password dialog/fetch wrapper and presence checks. Mock content writes,
 // password replies and private snapshots so no real slides or approvals change.
 function intercept(snapshot=null,review=false){return `window.__writes=[];window.__snap=${JSON.stringify(snapshot)};window.__pw=0;window.__submitted=0;window.__deleted=0;window.__approved=0;
@@ -16,6 +16,8 @@ function intercept(snapshot=null,review=false){return `window.__writes=[];window
         const target=String(url),body=opts?.body,action=body?.get?.('action');
         const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
         if(target.includes('publish-confirmation-handler')){if(action==='end')return reply({success:true});__pw++;return body.get('password')==='qa-correct'?reply({success:true,token:'a'.repeat(64)}):reply({success:false,error:'Your current password is incorrect. Nothing has been published.'},422);}
+        // The draft store below is mocked, so resume checks the real reservation without looking for a real saved draft.
+        if(target.includes('editor-presence-handler')&&action==='resume_draft'){const fields=new URLSearchParams(body);fields.set('action','check');return original.call(this,url,Object.assign({},opts,{body:fields}));}
         if(target.includes('editor-draft-handler')){
             if(action==='save')__snap=body.get('snapshot');if(action==='delete')__snap=null;if(action==='submit_review')__submitted++;if(action==='complete_review')__approved++;
             return reply({success:true,revision:__snap?1:0,draft:action==='load'&&__snap?{revision:1,snapshot:JSON.parse(__snap)}:null,submission_id:123,message:'Submitted for Super Admin approval.'});
@@ -45,14 +47,22 @@ function intercept(snapshot=null,review=false){return `window.__writes=[];window
     let serial=0;const pending=new Map();socket.addEventListener('message',e=>{const p=JSON.parse(e.data);if(p.id&&pending.has(p.id)){pending.get(p.id)(p);pending.delete(p.id);}});
     const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;pending.set(id,p=>p.error?reject(Error(JSON.stringify(p.error))):resolve(p.result));socket.send(JSON.stringify({id,method,params}));});
     const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
+    releaseEditing=()=>evaluate(`window.VE?.presence?.()?.editable()?VE.presence().release():null`);
     await send('Page.enable');await send('Network.enable');
     let injected;
     async function visit(snapshot=null,review=false){
+        await releaseEditing();
         if(injected)await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:injected.identifier});
         injected=await send('Page.addScriptToEvaluateOnNewDocument',{source:intercept(snapshot,review)});
         await send('Page.navigate',{url:'http://localhost:8080/admin/content-edit.php?page=home'});
         await until(()=>evaluate(`Boolean(document.querySelector('#veDock .ve-add-slide'))&&document.getElementById('veFrame')?.contentDocument?.querySelector('[data-ve-slide]')`),'Home editor unavailable');
         await evaluate(`window.AdminDialogs.confirm=async()=>true;window.ContentCompleteness=undefined;window.doc=()=>document.getElementById('veFrame').contentDocument;`);
+        await until(()=>evaluate(`Boolean(window.VE?.presence()?.token()) && !VE.state.busy && document.getElementById('veLoader').hidden`),'Editor presence unavailable');
+        await evaluate(`VE.presence().acquire(false)`);
+        if(snapshot&&!review){
+            await until(()=>evaluate(`[...document.querySelectorAll('button')].some(b=>b.textContent==='Resume saved draft')`),'Saved-draft resume prompt unavailable');
+            await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent==='Resume saved draft').click()`);
+        }
     }
     async function password(value){await evaluate(`document.getElementById('publish-password').value=${JSON.stringify(value)};document.getElementById('publish-password').form.requestSubmit()`);}
     async function publish(){await evaluate(`document.getElementById('vePrimary').click()`);await until(()=>evaluate(`Boolean(document.querySelector('.ve-publish-accept'))`),'Publish confirmation unavailable');await evaluate(`document.querySelector('.ve-publish-accept').click()`);await until(()=>evaluate(`Boolean(document.getElementById('publish-password'))`),'Publishing did not request password');}
@@ -110,6 +120,7 @@ function intercept(snapshot=null,review=false){return `window.__writes=[];window
         await until(()=>evaluate(`!document.getElementById('homeSlideDeletePassword')`),'Confirmed deletion did not close the modal');
         assert.equal(await evaluate('__deleted'),role==='Super Admin'?1:0,'Deletion approval routing changed');
         console.log(role+': upload, draft restore, publish/approval and password-protected deletion passed.');
+        await releaseEditing();
     }
     await send('Network.setCookie',{...sessions[0],url:'http://localhost:8080',httpOnly:true});await visit(reviewSnapshot,true);
     await until(()=>evaluate(`doc().querySelectorAll('[data-ve-slide^="-"]').length===2`),'Approval snapshot lost staged slides');
@@ -117,4 +128,4 @@ function intercept(snapshot=null,review=false){return `window.__writes=[];window
     await publish();await password('qa-correct');await until(()=>evaluate('__approved===1'),'Successful reviewer publication did not complete approval');
     assert.equal(await evaluate(`__writes.filter(w=>w.action==='save'&&w.status==='published'&&w.confirmed).length`),2);
     console.log('PASS: No real slides, publication tokens, private drafts or approvals changed; content/password responses mocked.');
-})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{socket?.close();browser.kill();for(const s of sessions)docker(['destroy',s.value]);});
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{try{await releaseEditing();}catch(_){}socket?.close();browser.kill();for(const s of sessions)docker(['destroy',s.value]);});

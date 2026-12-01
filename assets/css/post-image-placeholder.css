@@ -1,7 +1,18 @@
-/* Shared empty image treatment for public post thumbnails. */
+/* Shared default promotional thumbnail for public announcements/posts without an uploaded image. */
 .gnc-empty-post-image {
-    background: #eee url('/assets/images/post-image-placeholder.svg') center / min(22%, 80px) auto no-repeat !important;
+    background: #094024 url('/assets/images/announcement-default-thumb.svg') center / cover no-repeat !important;
+    transition: filter 0.3s ease;
 }
 .gnc-empty-post-image > i {
     display: none;
+}
+.na-card:hover .gnc-empty-post-image,
+.rel-card:hover .gnc-empty-post-image,
+.gnc-news-row:hover .gnc-empty-post-image {
+    filter: brightness(1.07);
+}
+@media (prefers-reduced-motion: reduce) {
+    .gnc-empty-post-image {
+        transition: none !important;
+    }
 }

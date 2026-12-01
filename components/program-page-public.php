@@ -261,6 +261,11 @@ function programPageItems(int $programId): array {
             if (!isset($groups[$it['item_type']])) continue;
             $upload = programPageFileUrl($it['upload_path'] ?? null);
             $it['image_url']    = $upload ?? programPageFileUrl($it['image_path'] ?? null);
+            $it['poster_url'] = null;
+            if ($it['item_type'] === 'hero_slide' && preg_match('/\.(mp4|webm|mov)$/i', (string)($it['image_path'] ?? ''))) {
+                $it['image_url'] = programPageFileUrl($it['image_path']);
+                $it['poster_url'] = $upload;
+            }
             $it['has_upload']   = $upload !== null;
             // banner slides can be a picture or a video: tell the page which one by the file's extension
             $it['media_type']   = preg_match('/\.(mp4|webm|mov)$/i', (string)$it['image_url']) ? 'video' : 'image';

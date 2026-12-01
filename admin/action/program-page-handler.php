@@ -79,6 +79,7 @@ function programHandlerItems(array $items): array {
             'icon'      => (string)($i['icon'] ?? ''),
             'letter'    => (string)($i['letter'] ?? ''),
             'image_url' => $i['image_url'] ?? null,
+            'poster_url' => $i['poster_url'] ?? null,
             'has_upload'=> (bool)($i['has_upload'] ?? false),
         ];
     }, $items);
@@ -120,6 +121,7 @@ try {
             foreach (array_values($list) as $n => $row) {
                 if (!is_array($row)) continue;
                 $row['file'] = $_FILES['file_' . $n] ?? null;
+                $row['poster_file'] = $_FILES['poster_' . $n] ?? null;
                 $rows[] = $row;
             }
             $items = saveProgramPageItems($programId, $type, $rows);

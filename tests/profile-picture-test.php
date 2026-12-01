@@ -10,14 +10,14 @@ try{
     file_put_contents($path,base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aN1sAAAAASUVORK5CYII='));
     $image=new Imagick();$image->newImage(900,600,'green','png');$image->setImageProperty('comment','Private EXIF-style metadata');$image->writeImage($path);$image->clear();
     $encoded=profilePictureEncode($path);$info=getimagesizefromstring(base64_decode($encoded));
-    profileCheck($info[0]<=256&&$info[1]<=256&&$info[2]===IMAGETYPE_JPEG,'Reencode and resize');
+    profileCheck($info[0]<=256&&$info[1]<=256&&$info[2]===IMAGETYPE_WEBP,'Reencode and resize');
     profileCheck(!str_contains(base64_decode($encoded),'Private EXIF-style metadata'),'Strip metadata');
     profileCheck(strlen($encoded)<=64000,'Fits existing text storage');
     foreach(['Super Admin','Content Editor','The Mirror'] as $role){
         $_SESSION=['user_id'=>1,'user_role'=>$role];
         $db->prepare('INSERT INTO admin_settings VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)')->execute(['user_profile_picture_1',$encoded]);
         $db->prepare('INSERT INTO admin_settings VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)')->execute(['user_profile_picture_2',$encoded]);
-        profileCheck(str_starts_with(profilePictureUrl(1),'data:image/jpeg;base64,'),'Read saved picture');
+        profileCheck(str_starts_with(profilePictureUrl(1),'data:image/webp;base64,'),'Read saved picture');
         saveOwnProfilePicture('remove',null);
         profileCheck(profilePictureUrl(1)===null&&profilePictureUrl(2)!==null,'Remove only own picture for '.$role);
         profileCheck(rbacRouteAllowed($role,'/admin/action/profile-picture-handler.php'),'Role route access');

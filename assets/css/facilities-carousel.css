@@ -117,10 +117,10 @@
     border: 1.5px solid var(--gnc-template, #307056);
     background: transparent;
     cursor: pointer;
-    transition: background-color .25s ease, transform .25s ease, width .3s var(--ds-ease, ease);
+    transition: background-color .25s ease, border-color .25s ease, transform .25s ease;
 }
 .fcar-dot:hover { transform: scale(1.2); }
-.fcar-dot.is-active { background: var(--gnc-gold); border-color: var(--gnc-gold); width: 26px; border-radius: 999px; }
+.fcar-dot.is-active { background: var(--gnc-gold); border-color: var(--gnc-gold); }
 .fcar-dot:focus-visible { outline: 3px solid var(--gnc-gold); outline-offset: 3px; }
 
 @media (max-width: 767px) {

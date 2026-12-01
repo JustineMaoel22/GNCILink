@@ -1,6 +1,6 @@
 /*!
  * GNCILink AI Assistant - frontend.
- * Talks ONLY to the site's own PHP endpoint (data-endpoint). No API keys or Google URLs exist in this file.
+ * Talks ONLY to the site's own PHP endpoint (data-endpoint). No API keys or external provider URLs exist in this file.
  * Conversation lives in sessionStorage (cleared when the tab closes or on "New conversation") - nothing is stored on the server.
  */
 (function () {
@@ -155,9 +155,9 @@
       if (u.origin === location.origin) {
         // Conversations saved before the route correction still contain the old URL.
         var path = u.pathname.replace(/\/pages\/academics\/college\/college-departments\.php$/, '/pages/academics/college/college-dept.php');
-        return { href: path + u.search + u.hash, external: false };
+        return { href: path + u.search + u.hash, external: false, newTab: /\.pdf$/i.test(path) };
       }
-      if (/(^|\.)facebook\.com$/i.test(u.hostname)) { return { href: u.href, external: true }; }
+      if (/(^|\.)facebook\.com$/i.test(u.hostname)) { return { href: u.href, external: true, newTab: true }; }
     } catch (e) { /* ignore */ }
     return null;
   }
@@ -166,7 +166,7 @@
     var out = escaped.replace(/\[([^\]]{1,120})\]\(([^)\s]{1,300})\)/g, function (m, text, url) {
       var h = safeHref(unesc(url));
       if (!h) { return text; }
-      return '<a href="' + esc(h.href) + '"' + (h.external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + text + '</a>';
+      return '<a href="' + esc(h.href) + '"' + (h.newTab ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + text + '</a>';
     });
     return out.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
   }
@@ -221,7 +221,7 @@
         var h = l && safeHref(String(l.url || ''));
         if (!h) { return; }
         var a = document.createElement('a'); a.className = 'gncbot-linkchip'; a.href = h.href; a.textContent = String(l.label || 'Open page').slice(0, 60);
-        if (h.external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        if (h.newTab) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
         box.appendChild(a);
       });
       if (box.childNodes.length) { wrap.appendChild(box); }

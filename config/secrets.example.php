@@ -3,10 +3,15 @@
 // secrets.php is ignored by Git. Do not upload these placeholder values as credentials.
 // Entries here override .env; omit entries that should continue using .env.
 return [
-    // Uncomment and fill these to use independent Google Gemini credentials.
-    // 'CHATBOT_API_KEY' => 'YOUR_CHATBOT_API_KEY',
+    // Cian Chatbot (GroqCloud API) — set your GroqCloud API key on the host.
+    // 'GROQ_API_KEY' => 'YOUR_GROQ_API_KEY',
+    // 'GROQ_MODEL' => 'openai/gpt-oss-120b',
+    // 'GROQ_FALLBACK_MODELS' => 'llama-3.3-70b-versatile,openai/gpt-oss-20b,llama-3.1-8b-instant',
+    // 'GROQ_API_URL' => 'https://api.groq.com/openai/v1/chat/completions',
+
+    // Staff portrait checking (Google Gemini image validation — separate from Cian Chatbot).
     // 'PHOTO_CHECK_API_KEY' => 'YOUR_IMAGE_VALIDATION_API_KEY',
-    // GEMINI_API_KEY remains the legacy fallback for either omitted key.
+    // GEMINI_API_KEY remains the legacy fallback for PHOTO_CHECK_API_KEY.
     'DB_HOST' => 'YOUR_HOSTED_DATABASE_HOST',
     'DB_NAME' => 'YOUR_HOSTED_DATABASE_NAME',
     'DB_USER' => 'YOUR_HOSTED_DATABASE_USER',

@@ -7,4 +7,12 @@ SetHandler default-handler
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set Content-Security-Policy "sandbox; default-src 'none'"
+    # Uploaded images, SVGs, icons, and media use random/post-scoped names: 1 year
+    <FilesMatch "\.(?i:webp|avif|png|jpe?g|gif|svg|ico|mp4|mov|webm|ogv|ogg|mp3|m4a)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+    # Uploaded PDFs: 30 days
+    <FilesMatch "\.(?i:pdf)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
 </IfModule>

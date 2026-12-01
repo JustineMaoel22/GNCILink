@@ -116,7 +116,9 @@ function uploadStudentAchievementImage(array $file): string {
     $folder = dirname(__DIR__) . '/uploads/student-achievements';
     if (!is_dir($folder) && !mkdir($folder,0755,true) && !is_dir($folder)) throw new RuntimeException('Could not create the achievement upload folder.');
     $path = '/uploads/student-achievements/' . bin2hex(random_bytes(16)) . '.' . $types[$mime];
-    if (!move_uploaded_file($file['tmp_name'],dirname(__DIR__).$path)) throw new RuntimeException('Could not save the achievement picture.');
+    $destination=dirname(__DIR__).$path;
+    if (!mediaUploadStore($file,$destination)) throw new RuntimeException('Could not save the achievement picture.');
+    $path='/uploads/student-achievements/'.basename($destination);
     imageFramingSaveUpload($path, dirname(__DIR__) . $path);
     return $path;
 }

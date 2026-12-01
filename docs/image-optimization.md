@@ -1,5 +1,11 @@
 # Image optimization
 
+**Current upload policy:** see [media-optimization.md](media-optimization.md).
+New uploads now preserve dimensions within the byte limit, produce separate
+WebP derivatives after validation, and retain private originals. The in-place
+optimizer described below remains for explicit legacy maintenance and oversized
+preparation; do not run its batch command as part of the WebP rollout.
+
 Raster uploads passing through `imageUploadPrepare()` are fitted within 1920 × 1080 pixels without cropping or enlarging. This includes photos smaller than the 5 MB file limit. Formats, transparency and animation are preserved. JPEG/WebP quality starts at 82; saved images remain capped at 5 MB. AI checking, permissions, file validation and image-position metadata remain in place.
 
 PHP **Imagick** is preferred (already installed in the project's Docker image). When unavailable, **GD** resizes static JPG, PNG and WebP images, including files already below 5 MB, to fit within 1920 × 1080. Formats, transparency and embedded provenance metadata are retained. With PHP EXIF enabled, JPEG sensor orientation is retained and used when calculating display dimensions. GIF and animated PNG/WebP files that need optimization require Imagick; the GD fallback refuses them with a clear message instead of flattening animation. Images already within the dimension/file limits are left untouched.

@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const enteringVideo = videoIn(entering);
-            if (enteringVideo) {
+            if (enteringVideo && !enteringVideo.hasAttribute('data-on-demand')) {
                 enteringVideo.currentTime = 0;
                 enteringVideo.play().catch(() => {});
             }
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (slides.length) {
             const firstVideo = videoIn(slides[0]);
-            if (firstVideo) firstVideo.play().catch(() => {});
+            if (firstVideo && !firstVideo.hasAttribute('data-on-demand')) firstVideo.play().catch(() => {});
         }
 
         startAuto();
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
             video.poster = video.dataset.poster;
             video.removeAttribute('data-poster');
         }
-        video.preload = 'auto';
+        video.preload = 'metadata';
         video.load();
         video.classList.remove('lazy-video');
     }

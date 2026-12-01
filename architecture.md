@@ -124,6 +124,17 @@ Personnel portraits additionally use `includes/person-photo-check.php` and the l
 
 ## Frontend architecture
 
+- New raster uploads share `includes/image-upload.php` preparation and
+  `includes/media-upload.php` GD-first WebP storage with private verified
+  originals. Existing URLs are not migrated. `includes/video-upload.php`
+  validates new H.264/AAC MP4 containers without external executables. Homepage
+  video slides autoplay muted when active on the public page and editor preview,
+  with a manual control for reduced motion or blocked autoplay. Program videos
+  load after Play. Homepage thumbnails reuse mobile-image
+  storage for video slides; program thumbnails use the existing media ID beside
+  the video path. Drafts and approval boundaries remain unchanged. See
+  `docs/media-optimization.md` for capabilities, retention, testing and rollout.
+
 - Announcement and News audience editors share department-local program rules through `includes/content-audience.php`: an empty program selection under a selected department targets that department, and specific programs restrict only their own department. Announcement storage retains its existing lists and legacy mirrors; News adds `news_departments` and `news_programs` via `database/migrate-news-audience.php`. News saves are atomic with audience writes, and approval payloads retain explicit empty selections. The visitor feed, filtered pinned carousel and program-page announcement bulletins apply the same scopes. Existing untargeted News behavior is preserved. See `docs/content-audiences.md` for deployment, rollback and checks.
 
 - Scholarship Opportunities shares the Tuition and Fees sidebar and PDF viewer styles. After `database/migrate-scholarship-categories.php --apply`, ordered categories use the dedicated `scholarship_categories` table through `components/scholarship-content.php`; stable category IDs keep existing entry links intact. Scholarship opportunities and PDF references retain their JSON format in `tuition_fee_content`. Category rows and their compatibility JSON mirror are saved in the same transaction as the catalog; the `scholarship-categories-v1` marker activates the new reader, with legacy readers available before migration or after rollback. The public content panel is a PDF view; existing scholarship text, awards, requirements and photos remain stored. The scholarship handler keeps the existing publishing/approval boundary and saves the catalog atomically. See `docs/scholarship-workspace.md` for storage compatibility and verification.

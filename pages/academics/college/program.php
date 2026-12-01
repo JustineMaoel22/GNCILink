@@ -328,7 +328,7 @@ if ($program !== null) {
                 $bTitle = trim((string)($b['title'] ?? '')) !== '' ? trim((string)$b['title']) : $fullName;
             ?>
                 <?php if (($b['media_type'] ?? 'image') === 'video'): ?>
-                <video class="hero-slide<?= $bi === 0 ? ' is-active' : '' ?>" src="<?= $e($b['image_url']) ?>" muted playsinline<?= count($banner) === 1 ? ' loop' : '' ?> preload="<?= $bi === 0 ? 'auto' : 'metadata' ?>" aria-label="<?= $e($bTitle) ?>"></video>
+                <video class="hero-slide<?= $bi === 0 ? ' is-active' : '' ?>" data-on-demand data-src="<?= $e($b['image_url']) ?>"<?= !empty($b['poster_url']) ? ' poster="' . $e($b['poster_url']) . '"' : '' ?> muted playsinline<?= count($banner) === 1 ? ' loop' : '' ?> preload="none" aria-label="<?= $e($bTitle) ?>"></video>
                 <?php else: ?>
                 <div class="hero-slide<?= $bi === 0 ? ' is-active' : '' ?>" style="background-image:url('<?= $e($b['image_url']) ?>')" role="img" aria-label="<?= $e($bTitle) ?>"></div>
                 <?php endif; ?>
@@ -780,7 +780,7 @@ if ($program !== null) {
             var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var at = 0, timer = null;
 
-            function playVideo(v) { try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+            function playVideo(v) { if (v.hasAttribute('data-on-demand')) return; try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
             function schedule() {
                 clearTimeout(timer);
                 if (slides.length < 2 || reduce || document.hidden) return;
@@ -805,13 +805,14 @@ if ($program !== null) {
             document.addEventListener('visibilitychange', function () {
                 var cur = slides[at];
                 if (document.hidden) { clearTimeout(timer); if (cur.tagName === 'VIDEO') cur.pause(); }
-                else { if (cur.tagName === 'VIDEO' && !reduce) { var p = cur.play(); if (p && p.catch) p.catch(function () {}); } schedule(); }
+                else { if (cur.tagName === 'VIDEO' && !reduce && !cur.hasAttribute('data-on-demand')) { var p = cur.play(); if (p && p.catch) p.catch(function () {}); } schedule(); }
             });
             if (slides[0].tagName === 'VIDEO' && !reduce) playVideo(slides[0]);
             schedule();
         })();
     </script>
     <?php endif; ?>
+    <?php include __DIR__ . '/../../../components/video-delivery.php'; ?>
     <?php if ($cePreview && $program !== null): ?>
     <?php /* The Content Editor reads this to edit this program in place. saveProgramPageDetails() replaces the WHOLE record,
              so the editor needs every current value (the picture paths are kept by the server). */

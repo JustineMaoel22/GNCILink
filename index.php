@@ -606,6 +606,10 @@ try {
     <link href="assets/css/navbar-style.css" rel="stylesheet">
     <link href="assets/css/footer-style.css" rel="stylesheet">
     <link href="assets/css/index-style.css?v=<?= filemtime(__DIR__ . '/assets/css/index-style.css') ?>" rel="stylesheet">
+    <?php if (!cePreviewActive()): ?>
+    <link href="assets/css/home-christmas.css?v=<?= filemtime(__DIR__ . '/assets/css/home-christmas.css') ?>" rel="stylesheet">
+    <script defer src="assets/js/home-christmas.js?v=<?= filemtime(__DIR__ . '/assets/js/home-christmas.js') ?>"></script>
+    <?php endif; ?>
     <link href="assets/css/calendar-program-widget.css?v=<?= filemtime(__DIR__ . '/assets/css/calendar-program-widget.css') ?>" rel="stylesheet">
     <link href="assets/css/skeleton-style.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
@@ -727,6 +731,11 @@ try {
 
     <?php if (!empty($heroSlides)): ?>
     <div class="hero-slideshow">
+        <?php if (!cePreviewActive()): ?>
+        <div class="home-christmas-trees" aria-hidden="true">
+            <span></span><span></span>
+        </div>
+        <?php endif; ?>
         <div class="hero-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
         <canvas id="heroParticles" class="hero-particles" aria-hidden="true"></canvas>
         <?php foreach ($heroSlides as $i => $slide):
@@ -743,24 +752,13 @@ try {
         <div class="hero-slide <?= $isFirstSlide ? 'active' : '' ?>" data-slide="<?= $i ?>"<?= ceMark('data-ve-slide="' . (int)$slide['slide_id'] . '" data-ve-status="' . ceAttr($slide['status']) . '"') ?>>
             <?php if ($slide['media_type'] === 'video'): ?>
                 <div class="slide-video-wrap"<?= ceMark('data-ve-bg="video"') ?>>
-                    <?php if ($isFirstSlide): ?>
                     <video
                         class="slide-video hero-slide-video"
-                        src="<?= htmlspecialchars($slide['media_path']) ?>"
-                        <?= $slide['poster_path'] ? 'poster="' . htmlspecialchars($slide['poster_path']) . '"' : '' ?>
-                        muted loop playsinline preload="auto">
-                    </video>
-                    <?php else: ?>
-                    <!-- Lazy: only slide 1 needs to load right away. Later slides get their
-                         src/poster attached by the IntersectionObserver in the script below,
-                         right before the carousel is about to bring them into view. -->
-                    <video
-                        class="slide-video hero-slide-video lazy-video"
+                        data-on-demand data-autoplay-on-active
                         data-src="<?= htmlspecialchars($slide['media_path']) ?>"
-                        <?= $slide['poster_path'] ? 'data-poster="' . htmlspecialchars($slide['poster_path']) . '"' : '' ?>
+                        <?= ($slide['media_path_mobile'] ?: $slide['poster_path']) ? 'poster="' . htmlspecialchars($slide['media_path_mobile'] ?: $slide['poster_path']) . '"' : '' ?>
                         muted loop playsinline preload="none">
                     </video>
-                    <?php endif; ?>
                 </div>
             <?php else:
                 // Desktop and mobile images are rendered as two completely separate
@@ -1109,7 +1107,7 @@ try {
                 <div class="text-muted mb-0 cms-rich"<?= homeTextMark('campus_intro') ?>><?= renderSectionContent(homeText('campus_intro')) ?></div>
             </div>
 
-            <iframe src="/campus_navigator.html?v=<?= substr(hash_file('sha256', __DIR__ . '/campus_navigator.html'), 0, 12) ?>"
+            <iframe src="/campus_navigator.html?view=home&amp;v=<?= substr(hash_file('sha256', __DIR__ . '/campus_navigator.html'), 0, 12) ?>"
                     class="gnc-map-frame"
                     title="GNC Campus Navigator"
                     loading="lazy">
@@ -1126,6 +1124,7 @@ try {
         (function () { var si = window.setInterval; window.setInterval = function (fn, ms) { return (ms >= 5000) ? 0 : si.apply(window, arguments); }; })();
     </script>
     <?php endif; ?>
+    <?php include __DIR__ . '/components/video-delivery.php'; ?>
     <script src="assets/js/index.js?v=<?= filemtime(__DIR__ . '/assets/js/index.js') ?>"></script>
     <script src="assets/js/calendar-program-widget.js?v=<?= filemtime(__DIR__ . '/assets/js/calendar-program-widget.js') ?>" defer></script>
     <script src="assets/js/skeleton-loader.js"></script>
@@ -1473,6 +1472,7 @@ try {
         function hydrateVideo(slide) {
             var v = slide.querySelector('video.hero-slide-video');
             if (!v) return null;
+            if (v.hasAttribute('data-on-demand')) return null;
             if (!v.getAttribute('src') && v.getAttribute('data-src')) {
                 if (v.getAttribute('data-poster')) v.poster = v.getAttribute('data-poster');
                 v.src = v.getAttribute('data-src');

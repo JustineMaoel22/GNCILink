@@ -61,7 +61,8 @@ try {
         if (!is_dir($folder) && !mkdir($folder, 0755, true) && !is_dir($folder)) throw new RuntimeException('Could not create upload folder.');
         $url = '/uploads/payment-guide/' . bin2hex(random_bytes(16)) . '.' . $extension;
         $target = dirname(__DIR__, 2) . $url;
-        if (!move_uploaded_file($file['tmp_name'], $target)) throw new RuntimeException('Could not store illustration.');
+        if (!mediaUploadStore($file, $target)) throw new RuntimeException('Could not store illustration.');
+        $url = '/uploads/payment-guide/' . basename($target);
         $newFiles[] = $target;
         imageFramingSaveUpload($url, $target);
         $db->prepare('INSERT INTO tuition_fee_content (field_key,content) VALUES (?,?) ON DUPLICATE KEY UPDATE content=VALUES(content)')->execute([$field, $url]);

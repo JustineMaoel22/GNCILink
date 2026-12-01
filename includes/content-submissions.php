@@ -122,6 +122,8 @@ function rbacCollectUploads(array $files, bool $allowSvg = false): array {
         $total+=filesize($tmp);if($total>60*1024*1024)throw new LengthException('Submit at most 60 MB of files at a time.');
         // Shared helper falls back to byte inspection when the host lacks the Fileinfo extension.
         $mime=imageUploadMime($tmp);
+        if (in_array($mime, ['image/jpeg','image/png','image/gif','image/webp'], true)) mediaImageValidate($tmp);
+        if (str_starts_with($mime, 'video/')) videoUploadValidate($tmp, $name);
         if(!($allowSvg&&$mime==='image/svg+xml')&&!in_array($mime,['image/jpeg','image/png','image/gif','image/webp','application/pdf','video/mp4','video/webm'],true))throw new InvalidArgumentException('This file type cannot be submitted for approval.');
         $out[$field]=['name'=>basename($name),'mime'=>$mime,'data'=>base64_encode(file_get_contents($tmp))];
     };

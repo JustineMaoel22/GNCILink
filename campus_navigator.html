@@ -21,8 +21,11 @@
     <link rel="stylesheet" href="/assets/css/choice-controls.css" />
     <title>Campus Navigator</title>
     <script>
-      if (new URLSearchParams(window.location.search).get("view") === "office")
+      const mapView = new URLSearchParams(window.location.search).get("view");
+      if (mapView === "office")
         document.documentElement.classList.add("office-location-map");
+      if (mapView === "home")
+        document.documentElement.classList.add("home-campus-map");
     </script>
     <style>
       :root {
@@ -754,6 +757,7 @@
       #clr { min-height: 44px; flex: none; border: 1px solid var(--line); border-radius: 6px; background: var(--cream); color: var(--green); }
       #clr:hover { background: #e9eee8; }
       .office-location-map #stage { grid-template-columns: minmax(0, 1fr); border: 0; border-radius: 0; }
+      .home-campus-map #stage { border-radius: 0; }
       .office-location-map .map-directory { display: none; }
       @media (max-width: 759px) {
         #stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: 12px; }

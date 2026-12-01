@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Guagua National Colleges Official Announcement">
+  <defs>
+    <linearGradient id="gncBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#072e19"/>
+      <stop offset="52%" stop-color="#094024"/>
+      <stop offset="100%" stop-color="#196138"/>
+    </linearGradient>
+    <radialGradient id="gncGlow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#2c8a53" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#094024" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EABA3B" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#EABA3B" stop-opacity="0.95"/>
+      <stop offset="75%" stop-color="#f7d56e" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#EABA3B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f6b3e"/>
+      <stop offset="100%" stop-color="#0b4425"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.07"/>
+    </pattern>
+  </defs>
+
+  <!-- Base GNCI green canvas -->
+  <rect width="800" height="500" fill="url(#gncBg)"/>
+  <rect width="800" height="500" fill="url(#dotGrid)"/>
+  <rect width="800" height="500" fill="url(#gncGlow)"/>
+
+  <!-- Subtle architectural diagonal accents -->
+  <polygon points="-40,500 220,0 320,0 60,500" fill="#ffffff" fill-opacity="0.035"/>
+  <polygon points="560,500 780,80 840,80 620,500" fill="#EABA3B" fill-opacity="0.05"/>
+
+  <!-- Subtle decorative rings in background -->
+  <circle cx="400" cy="210" r="175" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1.5"/>
+  <circle cx="400" cy="210" r="235" fill="none" stroke="#EABA3B" stroke-opacity="0.08" stroke-width="1"/>
+
+  <!-- Center safe-zone framed emblem & typography -->
+  <!-- Gold accent bar above -->
+  <rect x="275" y="106" width="250" height="2.5" fill="url(#goldAccent)"/>
+
+  <!-- Megaphone emblem circle -->
+  <circle cx="400" cy="186" r="52" fill="url(#badgeGrad)" stroke="#EABA3B" stroke-width="2.5"/>
+  <circle cx="400" cy="186" r="44" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+
+  <!-- Crisp megaphone icon -->
+  <g transform="translate(369, 156)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Megaphone body -->
+    <path d="M12 24 L42 12 L42 46 L12 34 Z" fill="#EABA3B" stroke="#fff6d6" stroke-width="1.8"/>
+    <!-- Rear cap -->
+    <rect x="6" y="23" width="7" height="12" rx="2" fill="#ffffff"/>
+    <!-- Handle -->
+    <path d="M14 35 L18 47 C18.6 48.8 20.5 49.5 22.2 48.9 L24.5 48 C26 47.4 26.8 45.7 26.2 44.1 L23 36" fill="#ffffff" stroke="#ffffff" stroke-width="1.2"/>
+    <!-- Sound waves -->
+    <path d="M49 21 C53 24.5 53 33.5 49 37" stroke="#EABA3B" stroke-width="2.6"/>
+    <path d="M55 15.5 C61.5 22 61.5 36 55 42.5" stroke="#ffffff" stroke-opacity="0.82" stroke-width="2.2"/>
+  </g>
+
+  <!-- School kicker -->
+  <text x="400" y="274" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="3.2" fill="#EABA3B">
+    GUAGUA NATIONAL COLLEGES
+  </text>
+
+  <!-- Main headline -->
+  <text x="400" y="314" text-anchor="middle" font-family="'Noto Serif', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" fill="#ffffff">
+    Official Announcement
+  </text>
+
+  <!-- Engaging CTA pill -->
+  <rect x="278" y="336" width="244" height="36" fill="#ffffff" fill-opacity="0.12" stroke="#EABA3B" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="400" y="359" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.4" fill="#edf7f0">
+    Explore this update  &#8594;
+  </text>
+
+  <!-- Bottom gold hairline -->
+  <rect x="275" y="394" width="250" height="2" fill="url(#goldAccent)"/>
+</svg>

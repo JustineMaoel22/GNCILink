@@ -92,7 +92,9 @@ function communityActivityUpload(array $file): string {
     $directory=dirname(__DIR__).'/uploads/community-activities';
     if(!is_dir($directory)&&!mkdir($directory,0755,true)&&!is_dir($directory))throw new RuntimeException('Image storage is unavailable.');
     $path='/uploads/community-activities/'.bin2hex(random_bytes(16)).'.'.$types[$mime];
-    if(!move_uploaded_file($file['tmp_name'],dirname(__DIR__).$path))throw new RuntimeException('Could not store the image.');
+    $destination=dirname(__DIR__).$path;
+    if(!mediaUploadStore($file,$destination))throw new RuntimeException('Could not store the image.');
+    $path='/uploads/community-activities/'.basename($destination);
     try{imageFramingSaveUpload($path,dirname(__DIR__).$path);}catch(Throwable $e){unlink(dirname(__DIR__).$path);throw $e;}
     return $path;
 }

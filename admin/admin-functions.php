@@ -389,9 +389,10 @@ function uploadAnnouncementImage(?array $file): ?int {
     }
 
     $destination = $uploadDir . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+    if (!mediaUploadStore($file, $destination)) {
         throw new Exception('Failed to save the uploaded image.');
     }
+    $filename = basename($destination); $ext = pathinfo($destination, PATHINFO_EXTENSION);
 
     $filePath = '/uploads/announcements/' . $filename;
 
@@ -974,9 +975,10 @@ function uploadNewsImage(?array $file): ?int {
     }
 
     $destination = $uploadDir . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+    if (!mediaUploadStore($file, $destination)) {
         throw new Exception('Failed to save the uploaded image.');
     }
+    $filename = basename($destination); $ext = pathinfo($destination, PATHINFO_EXTENSION);
 
     $filePath = '/uploads/news/' . $filename;
 
@@ -1860,8 +1862,6 @@ function uploadHeroMedia(?array $file, bool $imageOnly = false): ?array {
     ];
     $allowedVideos = [
         'video/mp4'       => 'mp4',
-        'video/webm'      => 'webm',
-        'video/quicktime' => 'mov',
     ];
 
     $mime = imageUploadMime($file['tmp_name']);
@@ -1871,13 +1871,14 @@ function uploadHeroMedia(?array $file, bool $imageOnly = false): ?array {
         $ext  = $allowedImages[$mime];
         $maxBytes = 5 * 1024 * 1024; // 5MB
     } elseif (!$imageOnly && isset($allowedVideos[$mime])) {
+        videoUploadValidate($file['tmp_name'], $file['name'] ?? '');
         $type = 'video';
         $ext  = $allowedVideos[$mime];
-        $maxBytes = 50 * 1024 * 1024; // 50MB
+        $maxBytes = mediaUploadLimit('MEDIA_VIDEO_MAX_BYTES', 50 * 1024 * 1024);
     } else {
         throw new Exception($imageOnly
             ? 'Unsupported file type. The mobile background must be an image (JPG, PNG, GIF, WEBP).'
-            : 'Unsupported file type. Allowed: JPG, PNG, GIF, WEBP, MP4, WEBM, MOV.');
+            : 'Upload an image or an MP4 video (H.264 with optional AAC audio).');
     }
 
     if ($file['size'] > $maxBytes) {
@@ -1891,9 +1892,10 @@ function uploadHeroMedia(?array $file, bool $imageOnly = false): ?array {
     }
 
     $destination = $uploadDir . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+    if (!mediaUploadStore($file, $destination, 85)) {
         throw new Exception('Failed to save the uploaded file.');
     }
+    $filename = basename($destination);
 
     imageFramingSaveUpload('/uploads/hero-slides/' . $filename, $destination);
     return ['type' => $type, 'path' => '/uploads/hero-slides/' . $filename];
@@ -2782,9 +2784,10 @@ function storeDepartmentUpload(array $file, string $kind): array {
     }
 
     $destination = $uploadDir . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+    if (!mediaUploadStore($file, $destination, in_array($kind, ['dean_photo', 'president_photo', 'admin_photo', 'department_banner'], true) ? 85 : 80)) {
         throw new Exception("Failed to save the uploaded {$cfg['label']}.");
     }
+    $filename = basename($destination); $ext = pathinfo($destination, PATHINFO_EXTENSION);
 
     // Keep the admin's original filename for display (sanitized); the file
     // on disk always gets a random name so nothing can collide or be guessed.
@@ -4736,9 +4739,10 @@ function storeProgramImageUpload(array $file): array {
         throw new Exception('The server could not create the upload folder for the program image.');
     }
     $destination = $uploadDir . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+    if (!mediaUploadStore($file, $destination)) {
         throw new Exception('Failed to save the uploaded program image.');
     }
+    $filename = basename($destination);
     $filePath = '/uploads/programs/' . $filename;
 
     $display = trim(preg_replace('/[^\p{L}\p{N}\s._()\-]+/u', '', basename((string)($file['name'] ?? ''))));
@@ -4751,7 +4755,7 @@ function storeProgramImageUpload(array $file): array {
             INSERT INTO media_library (file_name, file_type, file_size, file_path, created_by, created_at)
             VALUES (?, ?, ?, ?, ?, NOW())
         ");
-        $stmt->execute([$display, $allowed[$mime], (int)$file['size'], $filePath, $_SESSION['user_id'] ?? null]);
+        $stmt->execute([$display, pathinfo($destination, PATHINFO_EXTENSION), (int)$file['size'], $filePath, $_SESSION['user_id'] ?? null]);
         return ['media_id' => (int)$db->lastInsertId(), 'path' => $filePath, 'abs' => $destination];
     } catch (Exception $e) {
         @unlink($destination);
@@ -5219,7 +5223,7 @@ function programPageStoreBannerMedia(array $f): array {
     }
 
     $images = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
-    $videos = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
+    $videos = ['video/mp4' => 'mp4'];
 
     // Trust the file's real content, never the browser-supplied type or extension.
     $mime = imageUploadMime($tmp);
@@ -5230,9 +5234,10 @@ function programPageStoreBannerMedia(array $f): array {
             throw new Exception('One of the banner pictures is not a valid picture.');
         }
     } elseif (isset($videos[$mime])) {
-        $type = 'video'; $ext = $videos[$mime]; $max = 50 * 1024 * 1024;
+        videoUploadValidate($tmp, $f['name'] ?? '');
+        $type = 'video'; $ext = $videos[$mime]; $max = mediaUploadLimit('MEDIA_VIDEO_MAX_BYTES', 50 * 1024 * 1024);
     } else {
-        throw new Exception('Banner slides must be a picture (JPG, PNG, WEBP, GIF) or a video (MP4, WEBM).');
+        throw new Exception('Banner slides must be a picture (JPG, PNG, WEBP, GIF) or an MP4 video (H.264 with optional AAC audio).');
     }
     if ((int)($f['size'] ?? 0) > $max) {
         throw new Exception('A banner file is too large. The maximum is ' . ($type === 'video' ? '50 MB for a video' : '5 MB for a picture') . '.');
@@ -5243,9 +5248,11 @@ function programPageStoreBannerMedia(array $f): array {
         throw new Exception('The server could not create the upload folder for banner slides.');
     }
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (!move_uploaded_file($tmp, $dir . $name)) {
+    $destination = $dir . $name;
+    if (!mediaUploadStore($f, $destination, 85)) {
         throw new Exception('Failed to save a banner file.');
     }
+    $name = basename($destination);
     imageFramingSaveUpload('/uploads/program-banners/' . $name, $dir . $name);
     return ['type' => $type, 'path' => '/uploads/program-banners/' . $name, 'abs' => $dir . $name];
 }
@@ -5457,6 +5464,12 @@ function saveProgramPageItems(int $programId, string $type, array $rows): array 
                 }
                 if ($mediaId === null && $path === null) {
                     throw new Exception('Banner slide ' . ($i + 1) . ' needs a picture or a video.');
+                }
+                if (!empty($row['poster_file']) && ($row['poster_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    if (!preg_match('/\.(mp4|webm|mov)$/i', (string)$path)) throw new InvalidArgumentException('A video thumbnail requires a video slide.');
+                    $poster = storeDepartmentUpload($row['poster_file'], 'facility_image');
+                    $stored[] = $poster;
+                    $mediaId = $poster['media_id'];
                 }
             } elseif ($hasImage) {
                 $f = $row['file'] ?? null;

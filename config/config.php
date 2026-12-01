@@ -142,8 +142,20 @@ if (!defined('PHOTO_CHECK_API_KEY')) define('PHOTO_CHECK_API_KEY', env('PHOTO_CH
 define('GEMINI_MODEL', $_ENV['GEMINI_MODEL'] ?? 'gemini-3.6-flash');
 define('GEMINI_FALLBACK_MODELS', $_ENV['GEMINI_FALLBACK_MODELS'] ?? 'gemini-2.5-flash,gemini-2.5-flash-lite');
 define('GEMINI_TIMEOUT', (int) env('GEMINI_TIMEOUT', 20));
+
+// ------------------------------------------------------------
+// Cian Chatbot (GroqCloud)
+// ------------------------------------------------------------
+define('GROQ_API_KEY', trim((string) env('GROQ_API_KEY', '')));
+define('GROQ_MODEL', trim((string) env('GROQ_MODEL', 'openai/gpt-oss-120b')));
+define('GROQ_FALLBACK_MODELS', trim((string) env('GROQ_FALLBACK_MODELS', env('GROQ_FALLBACK_MODEL', 'llama-3.3-70b-versatile,openai/gpt-oss-20b,llama-3.1-8b-instant'))));
+define('GROQ_FALLBACK_MODEL', trim((string) explode(',', GROQ_FALLBACK_MODELS)[0]));
+define('GROQ_API_URL', trim((string) env('GROQ_API_URL', 'https://api.groq.com/openai/v1/chat/completions')));
+define('GROQ_TIMEOUT', max(5, (int) env('GROQ_TIMEOUT', 20)));
+define('GROQ_MAX_TOKENS', max(128, min(4096, (int) env('GROQ_MAX_TOKENS', 1024))));
+define('GNCBOT_CACHE_TTL', max(0, (int) env('GNCBOT_CACHE_TTL', 21600)));
 define('GNCBOT_IP_LIMIT', (int) ($_ENV['GNCBOT_IP_LIMIT'] ?? 20));
-define('GNCBOT_DAILY_LIMIT', (int) ($_ENV['GNCBOT_DAILY_LIMIT'] ?? 3000));
+define('GNCBOT_DAILY_LIMIT', (int) ($_ENV['GNCBOT_DAILY_LIMIT'] ?? 1000));
 
 /**
  * Get database connection (PDO)

@@ -251,9 +251,10 @@ $studentLifeGroups = [
     ]],
     ['heading' => 'Student Resources', 'items' => [
         ['label' => 'Student Portal', 'href' => '/coming-soon.php', 'target' => '_blank'],
-        ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osa.gncipampanga.com/', 'target' => '_blank'],
+        ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osagnc.com/', 'target' => '_blank'],
         ['label' => 'OSA Student Grievance', 'href' => 'https://docs.google.com/forms/d/e/1FAIpQLSc0ZkdNZ12ITe7ZgPCnUyHGkt7d1GvJhKrtFKP-3pdn9Grnwg/viewform', 'target' => '_blank'],
         ['label' => 'GNCI Library', 'href' => 'http://library.gncipampanga.com/', 'target' => '_blank'],
+        ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/loginpage.php', 'target' => '_blank'],
         ['label' => 'Frequently Asked Questions', 'href' => '/pages/faq.php'],
     ]],
     ['heading' => 'Our Community', 'items' => [
@@ -351,6 +352,7 @@ $renderMobileGroups = function (array $groups) use ($renderMobileMenu, $e) {
 ?>
 
 <link rel="stylesheet" href="/assets/css/choice-controls.css?v=<?= filemtime(__DIR__.'/../assets/css/choice-controls.css') ?>">
+<link rel="stylesheet" href="/assets/css/public-corners.css?v=<?= filemtime(__DIR__ . '/../assets/css/public-corners.css') ?>">
 <link rel="stylesheet" href="/assets/css/post-image-placeholder.css?v=<?= filemtime(__DIR__.'/../assets/css/post-image-placeholder.css') ?>">
 <link rel="stylesheet" href="/assets/css/privacy.css?v=<?= filemtime(__DIR__.'/../assets/css/privacy.css') ?>">
 <link rel="stylesheet" href="/assets/css/page-headers.css?v=<?= substr(hash_file('sha256', __DIR__.'/../assets/css/page-headers.css'), 0, 16) ?>">

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/media-upload.php';
+require_once __DIR__ . '/video-upload.php';
 const IMAGE_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_UPLOAD_MAX_WIDTH = 1920;
 const IMAGE_UPLOAD_MAX_HEIGHT = 1080;
@@ -55,6 +57,11 @@ function imageUploadEnvironment(): array {
         ],
         'limits' => ['upload_max_filesize'=>ini_get('upload_max_filesize'), 'post_max_size'=>ini_get('post_max_size'), 'memory_limit'=>ini_get('memory_limit'), 'max_execution_time'=>ini_get('max_execution_time')],
         'administration_upload_writable' => is_dir($folder) ? is_writable($folder) : is_writable(dirname($folder)),
+        'original_image_storage_writable' => mediaImageArchiveWritable(),
+        'media' => mediaUploadCapabilities(),
+        'storage_free_bytes' => @disk_free_space(dirname(__DIR__)),
+        'video_max_bytes' => mediaUploadLimit('MEDIA_VIDEO_MAX_BYTES', 50 * 1024 * 1024),
+        'video_max_seconds' => mediaUploadLimit('MEDIA_VIDEO_MAX_SECONDS', 600),
     ];
 }
 
@@ -260,7 +267,7 @@ function imageUploadOptimizeGd(string $path, array $info, int $originalSize): vo
     } finally { unset($source); }
 }
 
-/** Optimize large dimensions as well as oversized files before validating saved uploads. */
+/** Validate pixels, retain a request-local original and resize only when the byte cap requires it. */
 function imageUploadPrepare(?array $file): ?array {
     if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return $file;
     $path = $file['tmp_name'] ?? '';
@@ -269,10 +276,12 @@ function imageUploadPrepare(?array $file): ?array {
     $file['size'] = filesize($path);
     $file['type'] = $mime;
     if (!str_starts_with($mime, 'image/')) return $file;
-    $info = @getimagesize($path);
+    $info = mediaImageValidate($path);
     if ($info) {
+        mediaImageRememberOriginal($path);
         $originalHash = hash_file('sha256', $path);
-        imageUploadOptimizePath($path);
+        // Keep dimensions and already encoded WebP unless a saved-size limit requires resizing.
+        if ($file['size'] > IMAGE_UPLOAD_MAX_BYTES && $info[2] !== IMAGETYPE_WEBP) imageUploadOptimizePath($path);
         $newHash = hash_file('sha256', $path);
         $GLOBALS['imageUploadOriginalHashes'][$newHash] = $GLOBALS['imageUploadOriginalHashes'][$originalHash] ?? $originalHash;
         $file['size'] = filesize($path);

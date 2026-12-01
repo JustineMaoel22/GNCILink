@@ -11,9 +11,16 @@ $selectedProgram = $calendarFilters['program'];
 $calendarFilterLabel = $calendarFilters['label'];
 $calendarFilterSql = $calendarFilters['condition'];
 try {
-    $homePrograms = getDB()->query('SELECT program_code FROM programs ORDER BY program_code ASC')->fetchAll(PDO::FETCH_ASSOC);
+    // The shared widget uses the department slug to keep only visible higher education programs.
+    $homePrograms = getDB()->query("
+        SELECT p.program_code, d.slug AS dept_slug
+        FROM programs p
+        JOIN departments d ON d.dept_id = p.dept_id
+        ORDER BY p.program_code ASC
+    ")->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     $homePrograms = [];
+    error_log('Campus calendar programs unavailable: ' . $e->getMessage());
 }
 $calendarCategory = 'School Event';
 require __DIR__ . '/../../components/calendar-month.php';
@@ -115,7 +122,7 @@ $campusPageUrl = static fn($page) => '?' . http_build_query(array_merge($calenda
         <div class="container">
             <h2 id="recent-events-heading">Recent Events</h2>
             <?php if (empty($schoolPosts['items'])): ?>
-                <p class="campus-recent-empty">No school event news or announcements have been published yet.</p>
+                <p class="campus-recent-empty">No posts tagged Campus Events have been published yet.</p>
             <?php else: ?>
                 <div class="campus-recent-grid">
                     <?php foreach ($schoolPosts['items'] as $post):

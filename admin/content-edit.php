@@ -385,8 +385,8 @@ if ($editorMode) {
                     'list' => $m['file'] . '?embed=1', 'create' => ($m['canCreate'] && $m['key'] !== 'event') ? $m['file'] . '?embed=1&modal=create' : ($m['canCreate'] ? $m['file'] . '?embed=1' : null)];
         }, array_values($postModules)), 'open' => $openUrl];
     }
-    // Academic content is edited on the canvas; omit the duplicate department settings drawer.
-    $hasDrawer = in_array($veKind, ['admin', 'entity'], true) && !in_array($activeSlug, ['college-departments', 'basic-education', 'programs', 'graduate-school'], true);
+    // College Departments still needs its manager for hiding, restoring and deleting departments.
+    $hasDrawer = in_array($veKind, ['admin', 'entity'], true) && !in_array($activeSlug, ['basic-education', 'programs', 'graduate-school'], true);
     $hasPanel  = $hasDrawer || $veEmbed !== null;
     $drawerFile = $veKind === 'admin' ? 'administration-manager.php' : 'department-media-manager.php';
     if ($activeSlug === 'basic-education') $drawerFile = 'basic-edu-media-manager.php';
@@ -445,8 +445,9 @@ include __DIR__ . '/../components/header-admin.php';
 <?php /* ══════════════════ Visual editor: the real website page, edited in place ══════════════════ */ ?>
 <div class="ve-app" id="veApp" data-device="desktop">
 
-    <header class="ve-top">
-        <div class="ve-navigation">
+    <header class="ve-top" aria-label="Visual editor controls">
+        <div class="ve-main-row">
+        <div class="ve-navigation" role="group" aria-label="Page navigation">
         <a class="ve-tool" id="veBack" href="/admin/dashboard" data-ve-nav title="Back to dashboard" aria-label="Back to dashboard"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Back</span></a>
 
         <details class="ve-menu" id="vePageMenu">
@@ -477,38 +478,54 @@ include __DIR__ . '/../components/header-admin.php';
         <?php endif; ?>
 
         <button type="button" class="ve-tool" id="veOutlineBtn" hidden title="Jump to a section of this page" aria-label="Sections"><i class="bi bi-list-nested"></i><span>Sections</span></button>
-
+        </div>
         <div class="ve-devices" role="group" aria-label="Preview size">
-            <button type="button" class="active" data-device="desktop" aria-pressed="true" title="Computer"><i class="bi bi-display"></i></button>
-            <button type="button" data-device="tablet" aria-pressed="false" title="Tablet"><i class="bi bi-tablet"></i></button>
-            <button type="button" data-device="mobile" aria-pressed="false" title="Phone"><i class="bi bi-phone"></i></button>
+            <button type="button" class="active" data-device="desktop" aria-pressed="true" title="Desktop preview" aria-label="Desktop preview"><i class="bi bi-display"></i></button>
+            <button type="button" data-device="tablet" aria-pressed="false" title="Tablet preview" aria-label="Tablet preview"><i class="bi bi-tablet"></i></button>
+            <button type="button" data-device="mobile" aria-pressed="false" title="Mobile preview" aria-label="Mobile preview"><i class="bi bi-phone"></i></button>
         </div>
-
+        <div class="ve-workspace" role="group" aria-label="Workspace actions">
+            <?php if ($VE['page']['publicUrl'] !== '' || $veEmbed): ?>
+            <details class="ve-workspace-more" id="veWorkspaceMore" open>
+                <summary class="ve-tool" title="Workspace actions" aria-label="Workspace actions"><i class="bi bi-three-dots" aria-hidden="true"></i></summary>
+                <div class="ve-workspace-links">
+            <?php if ($VE['page']['publicUrl'] !== ''): ?>
+            <a class="ve-tool" href="<?= ce_e($VE['page']['publicUrl']) ?>" target="_blank" rel="noopener" title="Open the live page in a new tab" aria-label="View live"><i class="bi bi-box-arrow-up-right"></i><span>View live</span></a>
+            <?php endif; ?>
+            <?php if ($veEmbed): ?>
+            <button type="button" class="ve-tool" id="vePostsBtn" title="Open the list of news, announcements and events here" aria-label="Posts"><i class="bi bi-megaphone"></i><span>Posts</span></button>
+            <?php endif; ?>
+                </div>
+            </details>
+            <?php endif; ?>
+            <div class="ve-save-tools" role="group" aria-label="Save and publish">
+            <button type="button" class="btn btn-outline-secondary ve-btn" id="veSaveDraft" title="Save pending preview changes privately (Ctrl/Cmd+S)" hidden><i class="bi bi-save" aria-hidden="true"></i><span>Save draft</span></button>
+            <button type="button" class="btn btn-outline-secondary ve-btn" id="veSecondary" hidden></button>
+            <button type="button" class="btn-gnc ve-btn" id="vePrimary" hidden></button>
+            </div>
         </div>
-        <div class="ve-actions">
+        </div>
+        <div class="ve-actions" role="group" aria-label="Editing controls">
+            <div class="ve-edit-tools" role="group" aria-label="Editing and collaboration">
             <div class="ve-presence" id="vePresence">
                 <button type="button" class="ve-tool" id="vePresenceButton" aria-expanded="false" aria-controls="vePresencePanel" title="Active users on this page" aria-label="Active users on this page"><i class="bi bi-people" aria-hidden="true"></i><span id="vePresenceCount">—</span><span class="ve-presence-label">Active</span></button>
                 <section class="ve-presence-panel" id="vePresencePanel" tabindex="-1" aria-label="Active viewers and editors" hidden>
                     <strong>On this page</strong><ul id="vePresenceList"></ul><p id="vePresenceStatus">Connecting…</p>
                 </section>
             </div>
+            </div>
+            <div class="ve-history-tools" role="group" aria-label="Edit history">
             <button type="button" class="ve-tool" id="veUndo" disabled title="Undo (Ctrl/Cmd+Z)" aria-label="Undo" aria-keyshortcuts="Control+z Meta+z"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Undo</span></button>
             <button type="button" class="ve-tool" id="veRedo" disabled title="Redo (Ctrl+Y / Ctrl/Cmd+Shift+Z)" aria-label="Redo" aria-keyshortcuts="Control+y Control+Shift+z Meta+Shift+z"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Redo</span></button>
-            <?php if ($VE['page']['publicUrl'] !== ''): ?>
-            <a class="ve-tool" href="<?= ce_e($VE['page']['publicUrl']) ?>" target="_blank" rel="noopener" title="Open the live page in a new tab" aria-label="View live"><i class="bi bi-box-arrow-up-right"></i><span>View live</span></a>
-            <?php endif; ?>
+            </div>
+            <div class="ve-settings-tools" role="group" aria-label="Page settings and draft controls">
             <?php if ($hasDrawer): ?>
             <button type="button" class="ve-tool" id="veSettingsBtn" title="<?= ce_e($drawerTitle) ?>" aria-label="More settings"><i class="bi bi-sliders"></i><span>More settings</span></button>
             <?php endif; ?>
             <button type="button" class="ve-tool" id="vePageOpts" hidden title="Visibility, colour and other options for this page" aria-label="Page options"><i class="bi bi-gear"></i><span>Page options</span></button>
-            <?php if ($veEmbed): ?>
-            <button type="button" class="ve-tool" id="vePostsBtn" title="Open the list of news, announcements and events here" aria-label="Posts"><i class="bi bi-megaphone"></i><span>Posts</span></button>
-            <?php endif; ?>
             <button type="button" class="ve-tool ve-tool-danger" id="veCancel" hidden title="Throw away the changes that are not saved yet" aria-label="Cancel changes"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
             <button type="button" class="btn btn-outline-secondary ve-btn" id="veDiscardDraft" title="Discard your private draft and restore the published page" hidden><span>Discard draft</span></button>
-            <button type="button" class="btn btn-outline-secondary ve-btn" id="veSaveDraft" title="Save pending preview changes privately (Ctrl/Cmd+S)" hidden><i class="bi bi-save" aria-hidden="true"></i><span>Save draft</span></button>
-            <button type="button" class="btn btn-outline-secondary ve-btn" id="veSecondary" hidden></button>
-            <button type="button" class="btn-gnc ve-btn" id="vePrimary" hidden></button>
+            </div>
         </div>
     </header>
 
@@ -566,6 +583,25 @@ include __DIR__ . '/../components/header-admin.php';
         var m = document.getElementById('vePageMenu');
         document.addEventListener('mousedown', function (e) { if (m && m.open && !m.contains(e.target)) m.removeAttribute('open'); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m) m.removeAttribute('open'); });
+    })();
+
+    (function () {
+        var menu = document.getElementById('veWorkspaceMore');
+        if (!menu) return;
+        var compact = window.matchMedia('(max-width: 900px)');
+        var toggle = menu.querySelector('summary');
+        function syncLayout() { menu.open = !compact.matches; }
+        syncLayout();
+        compact.addEventListener('change', syncLayout);
+        document.addEventListener('click', function (event) {
+            if (!compact.matches || !menu.open) return;
+            if (!menu.contains(event.target) || event.target.closest('.ve-workspace-links .ve-tool')) menu.open = false;
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !compact.matches || !menu.open) return;
+            if (menu.contains(document.activeElement)) toggle.focus();
+            menu.open = false;
+        });
     })();
 </script>
 <script src="/assets/js/editor-feedback.js?v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/js/editor-feedback.js'),0,12) ?>"></script>

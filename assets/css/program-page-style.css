@@ -1,4 +1,4 @@
-@import url('/assets/css/facilities-carousel.css?v=1');
+@import url('/assets/css/facilities-carousel.css?v=2');
 @import url('https://fonts.googleapis.com/css2?family=Allison&family=Bebas+Neue&family=Dancing+Script:wght@400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Serif:ital,wght@0,100..900;1,100..900&family=Passion+One:wght@400;700;900&family=Petit+Formal+Script&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rubik:ital,wght@0,300..900;1,300..900&family=Tiny5&display=swap');
 
 :root {
@@ -1725,8 +1725,6 @@ body {
     box-shadow: var(--ds-shadow-md);
 }
 .template-badge .template-badge-icon {
-    background: var(--gnc-template-tint);
-    border-radius: 10px;
     padding: .35rem;
     box-sizing: content-box;
     width: 1.5rem; height: 1.5rem; font-size: 1.5rem;
@@ -2621,7 +2619,7 @@ body {
 /* ---------- Hover / idle micro-interactions ---------- */
 .template-badge { transition: transform .3s var(--ds-ease); }
 .template-badge:hover { transform: translateY(-3px); }
-.template-badge .template-badge-icon { transition: transform .4s var(--ds-ease), background-color .3s ease; }
+.template-badge .template-badge-icon { transition: transform .4s var(--ds-ease); }
 .template-badge:hover .template-badge-icon { transform: rotate(-8deg) scale(1.12); }
 
 .template-cta-icon .template-cta-glyph { animation: anim-float 3.4s ease-in-out infinite; }

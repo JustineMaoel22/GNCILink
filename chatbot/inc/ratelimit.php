@@ -1,9 +1,9 @@
 <?php
 /**
  * Tiny file-based throttle (no DB table, no PHP session - so it never touches
- * the admin session). Protects the Gemini quota/cost from abuse.
+ * the admin session). Protects the GroqCloud quota/cost from abuse.
  *   per IP : GNCBOT_IP_LIMIT requests / 10 minutes   (default 20)
- *   global : GNCBOT_DAILY_LIMIT requests / day       (default 3000)
+ *   global : GNCBOT_DAILY_LIMIT requests / day       (default 1000)
  */
 declare(strict_types=1);
 
@@ -40,7 +40,7 @@ function gncbot_allowance(): ?array
 function gncbot_throttle_ok(): bool
 {
     $ipLimit    = (int)(function_exists('env') ? env('GNCBOT_IP_LIMIT', 20) : 20);
-    $dailyLimit = (int)(function_exists('env') ? env('GNCBOT_DAILY_LIMIT', 3000) : 3000);
+    $dailyLimit = (int)(function_exists('env') ? env('GNCBOT_DAILY_LIMIT', 1000) : 1000);
     $dir = rtrim(sys_get_temp_dir(), '/\\') . '/gncbot_rl';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) { return false; }
 
@@ -61,4 +61,39 @@ function gncbot_throttle_ok(): bool
 
     if (!$touch($dir . '/ip_' . hash('sha256', gncbot_client_ip()), 600, max(1, $ipLimit))) { return false; }
     return $touch($dir . '/day_' . date('Ymd'), 86400, max(1, $dailyLimit));
+}
+
+/**
+ * Prevent rapid accidental duplicate submissions of the same message from the same IP.
+ * @return bool true = allowed, false = duplicate within cooldown window
+ */
+function gncbot_duplicate_ok(string $message, int $cooldownSeconds = 3): bool
+{
+    $dir = rtrim(sys_get_temp_dir(), '/\\') . '/gncbot_rl';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) { return true; }
+    $file = $dir . '/dup_' . hash('sha256', gncbot_client_ip());
+    $normMsg = trim($message);
+    $msgHash = hash('sha256', function_exists('mb_strtolower') ? mb_strtolower($normMsg, 'UTF-8') : strtolower($normMsg));
+    $now = time();
+    $fh = @fopen($file, 'c+');
+    if (!$fh) { return true; }
+    if (!flock($fh, LOCK_EX | LOCK_NB)) { fclose($fh); return false; }
+    $raw = stream_get_contents($fh, 256);
+    $ok = true;
+    if (is_string($raw) && str_contains($raw, ':')) {
+        [$prevTs, $prevHash] = explode(':', trim($raw), 2);
+        if ($prevHash === $msgHash && ($now - (int)$prevTs) < $cooldownSeconds) {
+            $ok = false;
+        }
+    }
+    if ($ok) {
+        $data = $now . ':' . $msgHash;
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, $data);
+        fflush($fh);
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $ok;
 }

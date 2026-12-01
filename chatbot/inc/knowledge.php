@@ -61,12 +61,18 @@ function gncbot_page_urls(): array
         'athletics_sports'    => ['label' => 'Athletics and Sports',         'url' => gncbot_url('/pages/student%20life/athletics-sports.php')],
         'campus_navigator'    => ['label' => 'Campus Navigator',             'url' => gncbot_url('/campus_navigator.html')],
         'facebook'            => ['label' => 'GNC Official Facebook Page',   'url' => 'https://www.facebook.com/gnc.edu.ph'],
-        // --- fill these in when the routes are confirmed (null = not recommended) ---
-        'vision_mission'      => null,   // e.g. ['label' => 'Vision & Mission', 'url' => gncbot_url('/pages/about/vision-mission.php')]
-        'about'               => null,
-        'contact'             => null,
-        'administration'      => null,
-        'student_services'    => null,
+        'vision_mission'      => ['label' => 'Vision & Mission',             'url' => gncbot_url('/pages/about/vision-mission.php')],
+        'about'               => ['label' => 'GNC History',                  'url' => gncbot_url('/pages/about/gnc-history.php')],
+        'contact'             => ['label' => 'Contact Us',                   'url' => gncbot_url('/pages/contact-us.php')],
+        'administration'      => ['label' => 'Administration',               'url' => gncbot_url('/pages/about/administration.php')],
+        'student_services'    => ['label' => 'Administration & Offices',     'url' => gncbot_url('/pages/about/administration.php')],
+        'admission_college'   => ['label' => 'College Admission Requirements', 'url' => gncbot_url('/pages/admission/admission-req.php')],
+        'admission_basic'     => ['label' => 'Basic Education Admission Requirements', 'url' => gncbot_url('/pages/admission/basic-education-admission-req.php')],
+        'enrollment'          => ['label' => 'Enrollment Procedures',        'url' => gncbot_url('/pages/admission/enrollment-procedures.php')],
+        'scholarships'        => ['label' => 'Scholarship Opportunities',    'url' => gncbot_url('/pages/admission/scholarship.php')],
+        'tuition_fees'        => ['label' => 'Tuition and Fees',             'url' => gncbot_url('/pages/admission/tuition-fees.php')],
+        'payment_guide'       => ['label' => 'Online Payment Guide',         'url' => gncbot_url('/pages/admission/online-payment-guide.php')],
+        'faq'                 => ['label' => 'Frequently Asked Questions',   'url' => gncbot_url('/pages/faq.php')],
     ];
 }
 

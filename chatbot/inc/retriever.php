@@ -4,7 +4,7 @@
  *
  * Given a visitor question, decide what the question is about, run a few small
  * PREPARED queries against the existing CMS tables, and return a compact,
- * labelled text block for Gemini. Only public content is ever read:
+ * labelled text block for GroqCloud. Only public content is ever read:
  *   announcements/news/events  -> status = 'published'
  *   page_sections              -> status = 'published' on an 'active' page
  *   users / csrf_tokens / activity_logs / visitors tables are never touched.
@@ -145,6 +145,9 @@ final class GncbotRetriever
 
         // ---- run the retrievers in priority order
         if (isset($i['tuition']))          { $this->tuition($q, $program, $dept); }
+        if (isset($i['admission']))        { $this->admissionRequirements($q, isset($i['basic_ed']), $program !== null); }
+        if (isset($i['enrollment']))       { $this->enrollmentProcedures($q, isset($i['basic_ed'])); }
+        if (isset($i['scholarships']))     { $this->scholarships($q); }
         if (isset($i['developers']))       { $this->developers(); }
         if ($program !== null)              { $this->programDetail($program); }
         if (isset($i['programs']) && $program === null) { $this->programList($dept); }
@@ -160,7 +163,7 @@ final class GncbotRetriever
         if (isset($i['location']))          { $this->location(); }
         if (isset($i['basic_ed']))          { $this->link('basic_education'); }
         if (isset($i['grad']))              { $this->link('graduate_school'); }
-        if (isset($i['gaps']))              { $notes[] = 'NOTE: Only answer details actually retrieved here or in the attached published tuition PDFs. Missing admission requirements, enrollment dates, class schedules, curriculum/subject lists or scholarship details must not be invented. Tuition documents may contain amounts; do not claim that tuition information is unavailable without checking the attached schedules.'; }
+        if (isset($i['gaps']))              { $notes[] = 'NOTE: Only answer details actually retrieved here. Missing class schedules, curriculum/subject lists, exam dates, or unprinted fee amounts must not be invented.'; }
 
         // ---- nothing matched? cheap keyword search across public content
         if (!$this->blocks) { $this->keywordSearch($q); }
@@ -196,6 +199,226 @@ final class GncbotRetriever
         if(!$this->tuitionDocuments)$lines[]='No matching published PDF is currently available. Ask which program/grade and school year the visitor needs, or refer to the tuition page and school office.';
         $lines[]='Documents are ranked by relevance, not guaranteed current. State the school year, semester, year level and payment basis printed in the schedule. If the question is general, clarify the program/grade and year. Do not use a different program or add line items to invent a total.';
         $this->addBlock('Published tuition and fee documents',implode("\n",$lines));
+    }
+
+    private function admissionRequirements(string $q, bool $isBasicEd, bool $hasCollegeProgram): void
+    {
+        $slugs = [];
+        if ($isBasicEd && !preg_match('/\b(college|undergrad\w*|freshmen)\b/u', $q)) {
+            $slugs = ['basic-education-admission-requirements'];
+        } elseif ($hasCollegeProgram || preg_match('/\b(college|undergrad\w*|freshmen|transferee\w*)\b/u', $q)) {
+            $slugs = ['college-admission-requirements'];
+        } else {
+            $slugs = ['college-admission-requirements', 'basic-education-admission-requirements'];
+        }
+
+        $lines = [];
+        try {
+            $in = implode(',', array_fill(0, count($slugs), '?'));
+            $st = $this->db->prepare(
+                "SELECT p.slug, s.section_key, s.title, s.content
+                   FROM page_sections s
+                   JOIN pages p ON p.page_id = s.page_id
+                  WHERE p.status = 'active' AND s.status = 'published' AND p.slug IN ($in)
+               ORDER BY p.display_order, s.display_order"
+            );
+            $st->execute($slugs);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $key = (string)$r['section_key'];
+                if (str_starts_with($key, 'school_label_') || $key === 'hero_title') { continue; }
+                $txt = $this->clean((string)$r['content'], 650);
+                if ($txt === '') { continue; }
+                $label = $r['title'] ? $this->clean((string)$r['title'], 80) : $key;
+                $prefix = $r['slug'] === 'basic-education-admission-requirements' ? '[Basic Education] ' : '[College] ';
+                $lines[] = '- ' . $prefix . $label . ': ' . $txt;
+            }
+        } catch (Throwable $e) {
+            $this->dbFail($e);
+        }
+
+        if (in_array('college-admission-requirements', $slugs, true)) {
+            $this->link('admission_college');
+            $lines[] = 'College Admission Requirements page: ' . $this->pages['admission_college']['url'];
+        }
+        if (in_array('basic-education-admission-requirements', $slugs, true)) {
+            $this->link('admission_basic');
+            $lines[] = 'Basic Education Admission Requirements page: ' . $this->pages['admission_basic']['url'];
+        }
+        if ($lines) {
+            $this->addBlock('Published Admission Requirements', implode("\n", $lines));
+        }
+    }
+
+    private function enrollmentProcedures(string $q, bool $isBasicEd): void
+    {
+        $lines = [];
+        // 1. Read published CMS sections for enrollment-procedures (basic education text & extra tabs/steps)
+        try {
+            $st = $this->db->prepare(
+                "SELECT s.section_key, s.title, s.content
+                   FROM page_sections s
+                   JOIN pages p ON p.page_id = s.page_id
+                  WHERE p.status = 'active' AND s.status = 'published' AND p.slug = 'enrollment-procedures'
+               ORDER BY s.display_order"
+            );
+            $st->execute();
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $key = (string)$r['section_key'];
+                if (str_starts_with($key, 'enrollment_tab_steps_')) {
+                    $decoded = json_decode((string)$r['content'], true);
+                    if (is_array($decoded) && $decoded) {
+                        $stepSummaries = [];
+                        foreach (array_slice($decoded, 0, 12) as $idx => $step) {
+                            if (!is_array($step)) { continue; }
+                            $t = $this->clean((string)($step['title'] ?? ''), 80);
+                            $loc = $this->clean((string)($step['location'] ?? ''), 60);
+                            $ins = $this->clean((string)($step['instruction'] ?? ''), 140);
+                            if ($t !== '' || $ins !== '') {
+                                $stepSummaries[] = 'Step ' . ($idx + 1) . ' (' . $t . ($loc !== '' ? ', ' . $loc : '') . '): ' . $ins;
+                            }
+                        }
+                        if ($stepSummaries) {
+                            $lines[] = ($this->clean((string)($r['title'] ?: $key), 80)) . ': ' . implode(' | ', $stepSummaries);
+                        }
+                    }
+                    continue;
+                }
+                $txt = $this->clean((string)$r['content'], 500);
+                if ($txt !== '') {
+                    $lines[] = '- ' . $this->clean((string)($r['title'] ?: $key), 80) . ': ' . $txt;
+                }
+            }
+        } catch (Throwable $e) {
+            $this->dbFail($e);
+        }
+
+        // 2. Read published Basic Education ordered enrollment steps if the table exists
+        try {
+            $steps = $this->db->query(
+                'SELECT title, location, instruction FROM basic_enrollment_steps ORDER BY display_order, step_id LIMIT 15'
+            )->fetchAll(PDO::FETCH_ASSOC);
+            if ($steps) {
+                $stepLines = [];
+                foreach ($steps as $idx => $s) {
+                    $t = $this->clean((string)$s['title'], 80);
+                    $loc = $this->clean((string)$s['location'], 60);
+                    $ins = $this->clean((string)$s['instruction'], 140);
+                    $stepLines[] = 'Step ' . ($idx + 1) . ' (' . $t . ($loc !== '' ? ', ' . $loc : '') . '): ' . $ins;
+                }
+                $lines[] = 'Basic Education Enrollment Steps: ' . implode(' | ', $stepLines);
+            }
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { $this->dbFail($e); }
+        } catch (Throwable $e) {
+            $this->dbFail($e);
+        }
+
+        // 3. Include the published College Enrollment Procedures summary (from enrollment-procedures.php) when relevant
+        if (!$isBasicEd || preg_match('/\b(college|freshmen|transferee\w*|old student)\b/u', $q)) {
+            $lines[] = 'College Incoming Freshmen Enrollment Steps (10 steps): '
+                . '1. Registrar\'s Office (Window 9): Secure enrollment procedure and Student Profile; '
+                . '2. Business Office (Window 1 or 2): Pay Classification Test fee; '
+                . '3. Guidance Office (GH 200): Take Classification Test; '
+                . '4. Registrar\'s Office (Window 8 or 9): Submit required credentials; '
+                . '5. Registrar\'s Office (Window 9): Claim official Enrollment Form; '
+                . '6. Dean\'s Office: Pay Club Membership Fee; '
+                . '7. MIS Office (LH 200): Have ID picture taken; '
+                . '8. College Library (PH 200): Secure Library Card; '
+                . '9. Business Office (Window 1 or 2): Complete fee assessment and receive Class Cards; '
+                . '10. Registrar\'s Office (Window 7 or 8): Have Class Cards validated.';
+            $lines[] = 'For Transferees and Old Students, see the full tabs on the Enrollment Procedures page.';
+        }
+
+        $lines[] = 'Enrollment Procedures page: ' . $this->pages['enrollment']['url'];
+        $this->addBlock('Published Enrollment Procedures', implode("\n", $lines));
+        $this->link('enrollment');
+        $this->link($isBasicEd ? 'admission_basic' : 'admission_college');
+    }
+
+    private function scholarships(string $q): void
+    {
+        $lines = [];
+        $stored = [];
+        try {
+            $st = $this->db->prepare("SELECT field_key, content FROM tuition_fee_content WHERE field_key LIKE 'scholarship_%'");
+            $st->execute();
+            $stored = $st->fetchAll(PDO::FETCH_KEY_PAIR) ?: [];
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { $this->dbFail($e); }
+        } catch (Throwable $e) {
+            $this->dbFail($e);
+        }
+
+        // Resolve scholarship categories (normalized table when migrated, else compatibility JSON/defaults)
+        $categories = ['gnc' => 'GNC Scholarships', 'government' => 'Government Scholarships'];
+        try {
+            $mig = $this->db->prepare('SELECT 1 FROM content_migrations WHERE migration_key = ?');
+            $mig->execute(['scholarship-categories-v1']);
+            if ($mig->fetchColumn()) {
+                $catRows = $this->db->query('SELECT category_id, category_name FROM scholarship_categories ORDER BY display_order, category_id')->fetchAll(PDO::FETCH_ASSOC);
+                if ($catRows) {
+                    $categories = [];
+                    foreach ($catRows as $cr) { $categories[(string)$cr['category_id']] = $this->clean((string)$cr['category_name'], 80); }
+                }
+            } elseif (!empty($stored['scholarship_categories'])) {
+                $decCats = json_decode((string)$stored['scholarship_categories'], true);
+                if (is_array($decCats)) {
+                    $categories = [];
+                    foreach ($decCats as $cr) {
+                        if (is_array($cr) && !empty($cr['id']) && !empty($cr['label'])) {
+                            $categories[(string)$cr['id']] = $this->clean((string)$cr['label'], 80);
+                        }
+                    }
+                }
+            }
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { $this->dbFail($e); }
+        } catch (Throwable $e) {
+            $this->dbFail($e);
+        }
+
+        $lines[] = 'Scholarship categories: ' . implode(', ', array_values($categories)) . '.';
+
+        // Published custom scholarship entries
+        if (!empty($stored['scholarship_entries'])) {
+            $entries = json_decode((string)$stored['scholarship_entries'], true);
+            if (is_array($entries)) {
+                foreach (array_slice($entries, 0, 12) as $entry) {
+                    if (!is_array($entry) || empty($entry['title'])) { continue; }
+                    $catLabel = $categories[(string)($entry['category'] ?? '')] ?? (string)($entry['category'] ?? 'Scholarship');
+                    $parts = [$this->clean((string)$entry['title'], 120) . ' [' . $catLabel . ']'];
+                    foreach (['description' => 'Details', 'eligibility' => 'Eligibility', 'benefits' => 'Benefits', 'application' => 'Application'] as $k => $lbl) {
+                        if (!empty($entry[$k])) { $parts[] = $lbl . ': ' . $this->clean((string)$entry[$k], 220); }
+                    }
+                    if (!empty($entry['pdf']) && preg_match('#^/uploads/scholarships/[a-f0-9]{32}\.pdf$#D', (string)$entry['pdf'])) {
+                        $pdfUrl = gncbot_url((string)$entry['pdf']);
+                        $this->allowed[$pdfUrl] = true;
+                        $parts[] = 'PDF: ' . $pdfUrl;
+                    }
+                    $lines[] = '- ' . implode(' | ', $parts);
+                }
+            }
+        }
+
+        // Standard GNC Academic & Athletic scholarship summary (reflecting any admin edits in scholarship_text_*)
+        $txt = static fn(string $key, string $fallback) => isset($stored['scholarship_text_' . $key]) && trim((string)$stored['scholarship_text_' . $key]) !== ''
+            ? trim(strip_tags((string)$stored['scholarship_text_' . $key]))
+            : $fallback;
+        $lines[] = 'GNC Academic Scholarships: '
+            . 'College Incoming Freshmen — Rank 1 (' . $txt('collegeIncoming_0_pct', '100') . '% Full Scholarship), Rank 2 (' . $txt('collegeIncoming_1_pct', '50') . '% Half Scholarship); '
+            . 'College Continuing Students — President\'s Lister (' . $txt('collegeOld_0_pct', '50') . '% Half Scholarship), Dean\'s Lister (' . $txt('collegeOld_1_pct', '25') . '% Partial Scholarship); '
+            . 'Basic Education Incoming Grade 7 — Regular Rank 1 (' . $txt('incomingGrade7_0_pct', '100') . '%), Regular Rank 2 (' . $txt('incomingGrade7_1_pct', '50') . '%), Montessori Rank 1 (' . $txt('incomingGrade7_2_pct', '50') . '%), Montessori Rank 2 (' . $txt('incomingGrade7_3_pct', '25') . '%); '
+            . 'Basic Education Continuing Montessori — 1st Honor (' . $txt('oldStudents_0_pct', '50') . '%), 2nd Honor (' . $txt('oldStudents_1_pct', '25') . '%).';
+        $lines[] = 'Application requirements (College Academic Scholarship): '
+            . $txt('requirement_0', 'To be a regular student.') . ' '
+            . $txt('requirement_1', 'Letter of Application addressed to GNCI President signed by the Dean.') . ' '
+            . $txt('requirement_2', 'Grades from Last Semester (all course subject grades 1.8 and above).') . ' '
+            . $txt('requirement_3', 'Submit all requirements at Business Office Window 3.');
+        $lines[] = 'Athletic Scholarship is also listed on the Scholarship Opportunities page.';
+        $lines[] = 'Scholarship Opportunities page: ' . $this->pages['scholarships']['url'];
+
+        $this->addBlock('Published Scholarship Opportunities', implode("\n", $lines));
+        $this->link('scholarships');
     }
 
     // ------------------------------------------------------ reference loading
@@ -324,6 +547,9 @@ final class GncbotRetriever
             'people'         => '/\b(president|chairman|chairwoman|trustees?|principal|administrators?|administration|board|officers?|who is|head of|directress|director|librarian|treasurer)\b/u',
             'basic_ed'       => '/\b(basic education|elementary|junior high|senior high|grade school|high school|kindergarten|shs|jhs|montessori|grade \d+)\b/u',
             'grad'           => '/\b(graduate school|master\w*|doctor\w*|phd|thesis)\b/u',
+            'admission'      => '/\b(admission\w*|requirements?|transferee\w*|freshmen|apply|application|documents? needed)\b/u',
+            'enrollment'     => '/\b(enroll\w*|enrol\w*|class cards?|classification test)\b/u',
+            'scholarships'   => '/\b(scholarships?|scholars?|financial aid|grants?|discounts?|president\'?s lister|dean\'?s lister)\b/u',
             'gaps'           => '/\b(tuition|fees?|cost|how much|payments?|scholarships?|admission\w*|requirements?|enroll\w*|enrol\w*|apply|application|schedules?|curriculum|subjects?|deadline|entrance|exam\w*|price|magkano)\b/u',
             'tuition'        => '/\b(tuition|fees?|matrikula|magkano|how much|how match|school costs?)\b/u',
         ];

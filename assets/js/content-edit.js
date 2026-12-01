@@ -1207,6 +1207,14 @@
             saveDraft.hidden = false; saveDraft.disabled = S.busy || !drafts.available() || !drafts.unsaved();
             discardDraft.hidden = !drafts.hasDraft(); discardDraft.disabled = S.busy;
         } else { if (saveDraft) saveDraft.hidden = true; if (discardDraft) discardDraft.hidden = true; }
+        if (saveDraft) {
+            var savingDraft = S.busy && /^Saving draft/.test(S.busyLabel || '');
+            saveDraft.setAttribute('aria-busy', String(savingDraft));
+            var draftLabel = saveDraft.querySelector('span');
+            if (draftLabel) draftLabel.textContent = savingDraft ? 'Saving draft…' : 'Save draft';
+        }
+        btnPrimary.setAttribute('aria-busy', String(!!(S.busy && S.publishing)));
+        if (S.busy && S.publishing) btnPrimary.textContent = C.requiresApproval ? 'Submitting…' : 'Publishing…';
         if (!S.busy) { var st = S.adapter.status();
             if(drafts && drafts.hasDraft() && drafts.saved()) setStatus('Draft saved · not live yet','warn');
             else if(drafts && drafts.unsaved() && !S.adapter.dirtyCount()) setStatus('Unsaved draft changes','warn');
@@ -1230,6 +1238,7 @@
         if (S.busy) return Promise.resolve();
         S.publishing = /^Publishing/.test(label);
         S.publicationWrites=0;S.publicationFailed=false;
+        S.busyLabel = label;
         S.busy = true; setStatus(label, 'busy'); chrome();
         var publicationCancelled = false, publicationFailed = false;
         var publicationPage = S.publishing ? (function () {
@@ -2693,7 +2702,7 @@
                 if (d) d.style.display = 'none'; if (m) m.style.display = 'none';
                 if (!v) { v = S.doc.createElement('div'); v.className = 'slide-video-wrap'; v.setAttribute('data-ve-bg', 'video'); el.insertBefore(v, el.firstChild); }
                 v.style.display = ''; v.innerHTML = '';
-                var vid = S.doc.createElement('video'); vid.className = 'slide-video hero-slide-video'; vid.muted = true; vid.loop = true; vid.autoplay = true; vid.setAttribute('playsinline', ''); vid.src = dUrl; v.appendChild(vid);
+                var vid = S.doc.createElement('video'); vid.className = 'slide-video hero-slide-video'; vid.muted = true; vid.loop = true; vid.autoplay = true; vid.setAttribute('playsinline', ''); vid.src = dUrl; vid.poster = s.removeMobile ? '' : (s.mfile ? s._murl : s.media_path_mobile || ''); v.appendChild(vid);
                 try { vid.play(); } catch (e) {}
             } else {
                 if (v) v.style.display = 'none';
@@ -2765,7 +2774,7 @@
         }
         async function addSlide() {
             if(S.busy)return;
-            pickFile('image/*,video/*', function (f) {
+            pickFile('image/*,video/mp4,.mp4', function (f) {
                 var s=norm({slide_id:Math.min(0,...slides.map(function(slide){return slide.id;}))-1,status:'draft',media_type:/^video\//.test(f.type)||/\.(mp4|webm|mov)$/i.test(f.name)?'video':'image'});
                 s.status='published';s.file=f;s._url=previewUrl(f);slides.push(s);restoreNewSlide(s);goTo(slides.length-1);select(null);chrome();
                 toast('Slide added to your draft. Save draft to keep it private, or Publish when ready.','ok');
@@ -2850,18 +2859,18 @@
             var has = !!(s.mfile || (s.media_path_mobile && !s.removeMobile));
             var thumb = s.mfile ? s._murl : (s.removeMobile ? '' : s.media_path_mobile);
             var box = h('div', { class: 've-pop-form' }, [
-                h('div', { class: 've-pop-label', text: 'Picture shown on phones' }),
-                thumb ? h('img', { class: 've-phone-thumb', src: thumb, alt: '' }) : h('small', { class: 've-pop-hint', text: 'Phones show the main picture, cropped to fit. Add a tall picture for a better result.' }),
+                h('div', { class: 've-pop-label', text: s.media_type === 'video' ? 'Video thumbnail' : 'Picture shown on phones' }),
+                thumb ? h('img', { class: 've-phone-thumb', src: thumb, alt: '' }) : h('small', { class: 've-pop-hint', text: s.media_type === 'video' ? 'Shown before visitors press Play. Upload a separate image.' : 'Phones show the main picture, cropped to fit. Add a tall picture for a better result.' }),
                 h('div', { class: 've-pop-row' }, [
-                    h('button', { type: 'button', class: 'btn btn-sm btn-gnc', text: has ? 'Replace phone picture' : 'Upload phone picture', on: { click: function () {
+                    h('button', { type: 'button', class: 'btn btn-sm btn-gnc', text: s.media_type === 'video' ? (has ? 'Replace thumbnail' : 'Upload thumbnail') : (has ? 'Replace phone picture' : 'Upload phone picture'), on: { click: function () {
                         closePop(); pickFile('image/*', function (f) { s.mfile = f; s._murl = previewUrl(f); s.removeMobile = false; paintBg(s); renderDock(); renderToolbar(); chrome(); },false,null,false,false,'natural'); } } }),
-                    has ? h('button', { type: 'button', class: 'btn btn-sm btn-outline-secondary', text: 'Use main picture', on: { click: function () {
+                    has ? h('button', { type: 'button', class: 'btn btn-sm btn-outline-secondary', text: s.media_type === 'video' ? 'Remove thumbnail' : 'Use main picture', on: { click: function () {
                         closePop(); s.mfile = null; s.removeMobile = !!s.media_path_mobile; paintBg(s); renderDock(); renderToolbar(); chrome(); } } }) : null
                 ])]);
             popBelowToolbar(box);
         }
         function changeBg(s) {
-            pickFile('image/*,video/*', function (f) {
+            pickFile('image/*,video/mp4,.mp4', function (f) {
                 s.file = f; s._url = previewUrl(f); s.media_type = /^video\//.test(f.type) ? 'video' : 'image';
                 paintBg(s); renderDock(); renderToolbar(); chrome();
             },false,null,false,false,'natural');
@@ -2989,7 +2998,7 @@
                     var sl = sel.slide, i = idx(sl);
                     it.push({ type: 'chip', icon: 'collection-play', text: 'Slide ' + (i + 1) + ' of ' + slides.length });
                     it.push({ icon: 'image', label: 'Background', title: 'Change the picture or video behind the text', primary: true, run: function () { changeBg(sl); } });
-                    it.push({ icon: 'phone', label: 'Phone picture', title: 'A separate picture for phones', run: function () { phoneMenu(sl); } });
+                    it.push({ icon: sl.media_type === 'video' ? 'image' : 'phone', label: sl.media_type === 'video' ? 'Thumbnail' : 'Phone picture', title: sl.media_type === 'video' ? 'Upload a separate video thumbnail' : 'A separate picture for phones', run: function () { phoneMenu(sl); } });
                     it.push({ type: 'sep' });
                     it.push({ icon: 'circle-half', label: 'Shade', title: 'Dark shade behind the text so it is easy to read', on: !!sl.show_gradient, run: function () { sl.show_gradient = sl.show_gradient ? 0 : 1; paintFlags(sl); renderToolbar(); chrome(); } });
                     it.push({ icon: sl.show_on_mobile ? 'check2-square' : 'square', label: 'On phones', title: 'Show this slide on phones', on: !!sl.show_on_mobile, run: function () { sl.show_on_mobile = sl.show_on_mobile ? 0 : 1; renderToolbar(); chrome(); } });
@@ -3645,7 +3654,7 @@
         var LISTS = {
             banner: {
                 label: 'Banner slides', icon: 'collection-play', itemType: 'hero_slide', data: null, sequential: true,
-                accept: 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm'
+                accept: 'image/jpeg,image/png,image/webp,image/gif,video/mp4,.jpg,.jpeg,.png,.webp,.gif,.mp4'
             },
             facility: {
                 label: 'Facility slides', icon: 'images', itemType: 'facility', data: null, sequential: true,
@@ -3659,6 +3668,7 @@
         var tab = 'banner';   // which strip is showing (kept while the preview reloads)
         var slideReplacements = {};
         var slideTextEdits = {};
+        var slidePosters = {};
         // Facility and uniform photos are staged as drafts: nothing reaches the live site until Publish / approval.
         function isDraftList(L) { return L.itemType==='facility' || L.itemType==='uniform'; }
         function slidesFor(L) { return isDraftList(L) && pRows[L.itemType] ? pRows[L.itemType] : L.data.slides; }
@@ -3748,6 +3758,7 @@
         }
         function restoreSlideReplacements() {
             Object.keys(LISTS).forEach(function(key){var L=LISTS[key];if(L.data)L.data.slides.forEach(function(slide,index){var change=slideReplacements[replacementKey(L,slide)];if(change)previewReplacement(L,index,change);});});
+            var banners=LISTS.banner;if(banners.data)banners.data.slides.forEach(function(slide,index){var poster=slidePosters[replacementKey(banners,slide)],node=S.doc.querySelectorAll('.hero-slide')[index];if(poster&&node&&node.tagName==='VIDEO')node.poster=previewUrl(poster.file);});
             renderStrip();
         }
         async function replaceSlide(L, index) {
@@ -3803,8 +3814,8 @@
             var m = /\.([a-z0-9]+)$/i.exec(f.name), ext = m ? m[1].toLowerCase() : '';
             var banner = L.itemType === 'hero_slide';
             var isImg = ['jpg', 'jpeg', 'png', 'webp'].indexOf(ext) !== -1 || (banner && ext === 'gif');
-            var isVid = banner && (ext === 'mp4' || ext === 'webm');
-            if (!isImg && !isVid) return banner ? 'not a JPG, PNG, WEBP, GIF, MP4 or WEBM file' : 'not JPG, PNG or WEBP';
+            var isVid = banner && ext === 'mp4';
+            if (!isImg && !isVid) return banner ? 'not a JPG, PNG, WEBP, GIF or MP4 file' : 'not JPG, PNG or WEBP';
             if (isVid && f.size > 50 * MB) return 'video over 50 MB';
             if (isImg && f.size > 5 * MB) return 'over 5 MB';
             return '';
@@ -3826,7 +3837,7 @@
                 items: JSON.stringify(rows.map(function (r) { return { item_id: r.item_id || 0, title: r.title, subtitle: r.subtitle || '', body: r.body || '', icon: r.icon || '', letter: r.letter || '', remove_image: false }; }))
             };
             var files = {};
-            rows.forEach(function (r, n) { if (r.file) files['file_' + n] = r.file; });
+            rows.forEach(function (r, n) { if (r.file) files['file_' + n] = r.file; if (r.poster_file) files['poster_' + n] = r.poster_file; });
             return send(PROG_URL, fields, files);
         }
         function afterSave(L, res) {
@@ -3835,6 +3846,7 @@
         }
         /** One save, then show the result in the preview. */
         function commit(L, rows, okMsg) {
+            if(Object.keys(slidePosters).length){toast('Publish or discard pending thumbnails first.','error');return Promise.resolve();}
             if(Object.keys(slideTextEdits).length){toast('Publish or discard the pending slide text edits before changing slide order or count.','error');return Promise.resolve();}
             if(Object.keys(slideReplacements).length){toast('Publish or discard the pending slide replacements before changing slide names, order or count.','error');return Promise.resolve();}
             return run('Publishing slides...', function () {
@@ -3848,6 +3860,7 @@
         }
         /** Big files (videos): upload one at a time so a single request never gets too large for the server. */
         function commitSequential(L, base, newRows) {
+            if(Object.keys(slidePosters).length){toast('Publish or discard pending thumbnails first.','error');return Promise.resolve();}
             if(Object.keys(slideTextEdits).length){toast('Publish or discard the pending slide text edits before adding slides.','error');return Promise.resolve();}
             if(Object.keys(slideReplacements).length){toast('Publish or discard the pending slide replacements before adding slides.','error');return Promise.resolve();}
             return run('Publishing slides...', function () {
@@ -3968,6 +3981,9 @@
             var r = btn.getBoundingClientRect();
             var reposition = null;
             var replace = h('button', {type:'button',class:'btn btn-sm btn-outline-secondary',text:'Replace slide',on:{click:function(){replaceSlide(L,i);}}});
+            var poster = L.itemType === 'hero_slide' && /\.(mp4|webm|mov)(?:$|\?)/i.test(s.image_url || '') ? h('button', {type:'button',class:'btn btn-sm btn-outline-secondary',text:'Upload thumbnail',on:{click:function(){
+                closePop();pickFile('image/jpeg,image/png,image/webp',function(file){slidePosters[replacementKey(L,s)]={file:file,url:previewUrl(file)};var video=S.doc.querySelectorAll('.hero-slide')[i];if(video&&video.tagName==='VIDEO')video.poster=slidePosters[replacementKey(L,s)].url;chrome();toast('Thumbnail added to your draft. Save draft or Publish when ready.','ok');});
+            }}}) : null;
             if (window.GNCImageFraming && (L.itemType === 'hero_slide' || L.itemType === 'facility')) {
                 var slideImage = S.doc.querySelectorAll(L.itemType === 'facility' ? '.fcar-slide img' : '.hero-slide')[i];
                 if (slideImage && slideImage.tagName !== 'VIDEO') {
@@ -3981,7 +3997,7 @@
                 input,
                 description,
                 needName || L.itemType === 'uniform' ? h('small',{class:'ve-pop-hint',text:'Changes stay in your draft. Use the main Publish button when ready.'}) : null,
-                h('div', { class: 've-pop-row' }, [replace, reposition, h('button', { type: 'button', class: 'btn btn-sm btn-gnc', text: needName || L.itemType === 'uniform' ? 'Save Draft' : 'Publish', on: { click: function(){confirmName(!needName);} } }), del])
+                h('div', { class: 've-pop-row' }, [replace, poster, reposition, h('button', { type: 'button', class: 'btn btn-sm btn-gnc', text: needName || L.itemType === 'uniform' ? 'Save Draft' : 'Publish', on: { click: function(){confirmName(!needName);} } }), del])
             ]), r.left, r.top - 150);
         }
 
@@ -4057,7 +4073,7 @@
         var BD = null, bChange = {}, bFiles = {}, bLogos = {};
         var dChange = {}, dFiles = {}, dRemove = {};   // department + head of office: edited texts, new pictures, removed pictures
         var pChange = {}, pMeta = {}, pRows = {}, pPdf = null, pMedia = {};       // program: edited texts, name/colour/visibility, edited cards by list
-        function resetPending() { pPdf=null;pMedia={};slideReplacements={};slideTextEdits={};departmentPrograms = {}; nextProgramDraft = 0; textChanges = {}; officeChange = null; dChange = {}; dFiles = {}; dRemove = {}; pChange = {}; pMeta = {}; pRows = {}; bChange = {}; bFiles = {}; bLogos = {}; }
+        function resetPending() { pPdf=null;pMedia={};slideReplacements={};slideTextEdits={};slidePosters={};departmentPrograms = {}; nextProgramDraft = 0; textChanges = {}; officeChange = null; dChange = {}; dFiles = {}; dRemove = {}; pChange = {}; pMeta = {}; pRows = {}; bChange = {}; bFiles = {}; bLogos = {}; }
 
         var DFIELD = { 'dept-name': 'dept_name', 'dept-hero': 'hero_text', 'dept-about': 'about_text', 'dept-office-label': 'office_label',
             'dean-name': 'dean_name', 'dean-title': 'dean_title', 'dean-bio': 'dean_bio', 'dean-phone': 'dean_phone',
@@ -4088,7 +4104,7 @@
         function pruneRows() { Object.keys(pRows).forEach(function (t) { if (!rowsChanged(t)) delete pRows[t]; }); }
         function listDirty() { return Object.keys(pRows).filter(rowsChanged).length; }
         function pendingCount() {
-            var n = Object.keys(slideReplacements).length + Object.keys(slideTextEdits).length + Object.keys(bChange).length + Object.keys(bFiles).length + Object.keys(bLogos).length;
+            var n = Object.keys(slidePosters).length + Object.keys(slideReplacements).length + Object.keys(slideTextEdits).length + Object.keys(bChange).length + Object.keys(bFiles).length + Object.keys(bLogos).length;
             if (departmentOrder && departmentOrder.dirty()) n++;
             n += Object.keys(textChanges).length;
             n += Object.keys(departmentPrograms).filter(programCardDirty).length;
@@ -5016,11 +5032,11 @@
                 var L=LISTS[key];if(!L.data)return;
                 if((key==='facility'||key==='uniform')&&pRows[key])return;
                 var rows=rowsOf(L.data.slides),changes=[];
-                rows.forEach(function(row){var id=replacementKey(L,row);if(slideReplacements[id])row.file=slideReplacements[id].file;if(slideTextEdits[id]){row.title=slideTextEdits[id].title;row.body=slideTextEdits[id].body;}if(slideReplacements[id]||slideTextEdits[id])changes.push(id);});
+                rows.forEach(function(row){var id=replacementKey(L,row);if(slideReplacements[id])row.file=slideReplacements[id].file;if(slidePosters[id])row.poster_file=slidePosters[id].file;if(slideTextEdits[id]){row.title=slideTextEdits[id].title;row.body=slideTextEdits[id].body;}if(slideReplacements[id]||slideTextEdits[id]||slidePosters[id])changes.push(id);});
                 if(!changes.length)return;
                 p=p.then(function(){return postRows(L,rows).then(function(result){
                     if(!result.ok){errs.push(L.label+': '+result.error);return;}
-                    did++;afterSave(L,result);changes.forEach(function(id){delete slideReplacements[id];delete slideTextEdits[id];});
+                    did++;afterSave(L,result);changes.forEach(function(id){delete slideReplacements[id];delete slideTextEdits[id];delete slidePosters[id];});
                     if(result.items)L.data.slides=result.items;
                 });});
             });
@@ -5065,8 +5081,8 @@
                 if(row){row.framing=value;setTimeout(function(){if(!S.busy)persistFacilityDraft();},0);}
             },
             draftState: function(value){
-                if(!value)return {textChanges:textChanges,departmentPrograms:departmentPrograms,nextProgramDraft:nextProgramDraft,officeChange:officeChange,bChange:bChange,bFiles:bFiles,bLogos:bLogos,dChange:dChange,dFiles:dFiles,dRemove:dRemove,pChange:pChange,pMeta:pMeta,pRows:pRows,slideReplacements:slideReplacements,slideTextEdits:slideTextEdits,pPdf:pPdf,pMedia:pMedia,departmentOrder:departmentOrder&&departmentOrder.order()};
-                textChanges=value.textChanges;departmentPrograms=value.departmentPrograms;nextProgramDraft=value.nextProgramDraft;officeChange=value.officeChange;bChange=value.bChange;bFiles=value.bFiles;bLogos=value.bLogos;dChange=value.dChange;dFiles=value.dFiles;dRemove=value.dRemove;pChange=value.pChange;pMeta=value.pMeta;pRows=value.pRows;slideReplacements=value.slideReplacements||{};slideTextEdits=value.slideTextEdits||{};pPdf=value.pPdf||null;pMedia=value.pMedia||{};
+                if(!value)return {textChanges:textChanges,departmentPrograms:departmentPrograms,nextProgramDraft:nextProgramDraft,officeChange:officeChange,bChange:bChange,bFiles:bFiles,bLogos:bLogos,dChange:dChange,dFiles:dFiles,dRemove:dRemove,pChange:pChange,pMeta:pMeta,pRows:pRows,slideReplacements:slideReplacements,slideTextEdits:slideTextEdits,slidePosters:slidePosters,pPdf:pPdf,pMedia:pMedia,departmentOrder:departmentOrder&&departmentOrder.order()};
+                textChanges=value.textChanges;departmentPrograms=value.departmentPrograms;nextProgramDraft=value.nextProgramDraft;officeChange=value.officeChange;bChange=value.bChange;bFiles=value.bFiles;bLogos=value.bLogos;dChange=value.dChange;dFiles=value.dFiles;dRemove=value.dRemove;pChange=value.pChange;pMeta=value.pMeta;pRows=value.pRows;slideReplacements=value.slideReplacements||{};slideTextEdits=value.slideTextEdits||{};slidePosters=value.slidePosters||{};pPdf=value.pPdf||null;pMedia=value.pMedia||{};
                 Object.keys(departmentPrograms).forEach(function(key){if(!S.doc.querySelector('[data-ve-program-card="'+cssEsc(key)+'"]'))appendProgramCard(S.doc,false,key,departmentPrograms[key]);});
                 if(PD&&pRows.badge)renderBadges();
                 if(PD&&pRows.career)renderCareers();

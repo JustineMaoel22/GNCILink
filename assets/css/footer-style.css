@@ -46,9 +46,6 @@ FOOTER
     grid-template-columns: 1fr 1fr 1.3fr;
     gap: clamp(1.5rem, 3vw, 3rem);
     padding: clamp(1.25rem, 3vw, 2.75rem);
-    border: 1px solid rgba(255, 255, 255, .14);
-    border-radius: 24px;
-    background: rgba(255, 255, 255, .04);
 }
 
 .gnc-footer-grid > * { min-width: 0; }
@@ -559,7 +556,6 @@ FOOTER - RESPONSIVE
 
 @media (max-width: 575.98px) {
     .gnc-footer-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-    .gnc-footer-grid { border-radius: 18px; }
     /* Mobile: suggested cards in 1 column, tighter spacing */
     .gnc-footer-suggestions { margin-bottom: 1.5rem; }
     .gnc-footer-suggestions-grid,

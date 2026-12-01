@@ -1,0 +1,365 @@
+/* =============================================================
+   GNCI Homepage Christmas Theme (December 1 - December 31)
+   Heritage academic palette: Evergreen, Warm Gold & Crimson
+   ============================================================= */
+
+.christmas-theme {
+    --xmas-pine-deep: #073320;
+    --xmas-pine: #0f4c31;
+    --xmas-pine-mid: #1f6b47;
+    --xmas-pine-light: #5a9c74;
+    --xmas-crimson-deep: #7f1d1d;
+    --xmas-crimson: #b3312d;
+    --xmas-crimson-bright: #d94b43;
+    --xmas-crimson-soft: #f0c9c2;
+    --xmas-gold: #eaba3b;
+    --xmas-gold-light: #f6df98;
+    --xmas-gold-pale: #fff6dc;
+    --xmas-cream: #faf4e6;
+    --christmas-ribbon: repeating-linear-gradient(
+        125deg,
+        var(--xmas-crimson) 0 9px,
+        var(--xmas-gold-pale) 9px 14px,
+        var(--xmas-pine-mid) 14px 23px,
+        var(--xmas-gold-light) 23px 27px
+    );
+}
+
+/* =============================================================
+   HERO SLIDESHOW: 3-LAYER PARALLAX SNOWFALL + GARLAND & TREES
+   ============================================================= */
+
+/* Gentle depth-layered snowfall framing the hero while keeping center text clear. */
+.christmas-theme .hero-slideshow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-image:
+        /* Foreground crisp flakes (200x200 tile) */
+        radial-gradient(circle at 28px 34px, rgba(255, 255, 255, 0.92) 2px, rgba(255, 255, 255, 0.25) 3.5px, transparent 5px),
+        radial-gradient(circle at 142px 118px, rgba(255, 252, 240, 0.88) 2.2px, rgba(255, 246, 220, 0.22) 4px, transparent 5.5px),
+        radial-gradient(circle at 86px 176px, rgba(255, 255, 255, 0.85) 1.8px, transparent 3.4px),
+        /* Mid-layer soft snow (300x300 tile) */
+        radial-gradient(circle at 64px 72px, rgba(255, 255, 255, 0.72) 1.6px, transparent 3.2px),
+        radial-gradient(circle at 212px 48px, rgba(255, 250, 235, 0.68) 1.8px, transparent 3.4px),
+        radial-gradient(circle at 158px 214px, rgba(255, 255, 255, 0.65) 1.5px, transparent 3px),
+        radial-gradient(circle at 268px 256px, rgba(255, 255, 255, 0.7) 1.4px, transparent 2.8px),
+        /* Distant fine flurries (150x150 tile) */
+        radial-gradient(circle at 38px 112px, rgba(255, 255, 255, 0.5) 1px, transparent 2.2px),
+        radial-gradient(circle at 114px 36px, rgba(255, 246, 220, 0.48) 1.1px, transparent 2.2px),
+        radial-gradient(circle at 92px 134px, rgba(255, 255, 255, 0.45) 1px, transparent 2px);
+    background-size:
+        200px 200px, 200px 200px, 200px 200px,
+        300px 300px, 300px 300px, 300px 300px, 300px 300px,
+        150px 150px, 150px 150px, 150px 150px;
+    opacity: 0.85;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.65) 16%, transparent 30% 70%, rgba(0, 0, 0, 0.65) 84%, #000 100%);
+            mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.65) 16%, transparent 30% 70%, rgba(0, 0, 0, 0.65) 84%, #000 100%);
+    animation: gncXmasSnowfall 26s linear infinite;
+}
+
+@keyframes gncXmasSnowfall {
+    from {
+        background-position:
+            0 0, 0 0, 0 0,
+            0 0, 0 0, 0 0, 0 0,
+            0 0, 0 0, 0 0;
+    }
+    to {
+        background-position:
+            0 600px, 0 600px, 0 600px,
+            0 300px, 0 300px, 0 300px, 0 300px,
+            0 150px, 0 150px, 0 150px;
+    }
+}
+
+/* Sculpted evergreen garland with warm glowing fairy lights & jewel ornaments at the hero base. */
+.christmas-theme .hero-slideshow::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 38px;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        /* Specular glints on baubles */
+        radial-gradient(circle at 22px 15px, var(--xmas-gold-pale) 1.1px, transparent 2.2px),
+        radial-gradient(circle at 114px 19px, var(--xmas-gold-pale) 1.1px, transparent 2.2px),
+        /* Warm glowing fairy bulbs */
+        radial-gradient(circle at 46px 11px, #fff7d6 2px, rgba(234, 186, 59, 0.7) 4.5px, transparent 8px),
+        radial-gradient(circle at 90px 10px, #fff7d6 2px, rgba(234, 186, 59, 0.65) 4.5px, transparent 8px),
+        radial-gradient(circle at 136px 12px, #fff7d6 2px, rgba(234, 186, 59, 0.7) 4.5px, transparent 8px),
+        /* Jewel ornaments: ruby crimson, brushed gold, emerald */
+        radial-gradient(circle at 24px 19px, #d64540 0 2px, var(--xmas-crimson) 2px 6.5px, var(--xmas-gold-light) 7.5px, transparent 8.5px),
+        radial-gradient(circle at 68px 15px, #fff3c4 0 1.5px, var(--xmas-gold) 1.5px 4.8px, #b68420 5.5px, transparent 6.5px),
+        radial-gradient(circle at 116px 22px, #68b084 0 2px, var(--xmas-pine-mid) 2px 6.5px, var(--xmas-gold-light) 7.5px, transparent 8.5px),
+        /* Gold hanger cords */
+        linear-gradient(90deg, transparent 23px, var(--xmas-gold-light) 23px 24.5px, transparent 24.5px),
+        linear-gradient(90deg, transparent 67px, var(--xmas-gold-light) 67px 68.5px, transparent 68.5px),
+        linear-gradient(90deg, transparent 115px, var(--xmas-gold-light) 115px 116.5px, transparent 116.5px),
+        /* Pine needle texture & deep forest base */
+        repeating-linear-gradient(135deg, rgba(90, 156, 116, 0.22) 0 4px, transparent 4px 10px),
+        linear-gradient(180deg, var(--xmas-pine) 0%, var(--xmas-pine-deep) 100%);
+    border-top: 2px solid var(--xmas-gold-light);
+    box-shadow: 0 -6px 18px rgba(7, 51, 32, 0.42), inset 0 2px 0 rgba(255, 246, 220, 0.35);
+    background-size:
+        152px 38px, 152px 38px,
+        152px 38px, 152px 38px, 152px 38px,
+        152px 38px, 152px 38px, 152px 38px,
+        152px 12px, 152px 9px, 152px 15px,
+        100% 38px, 100% 38px;
+    background-repeat: repeat-x;
+    animation: gncXmasTwinkle 4.5s ease-in-out infinite;
+}
+
+@keyframes gncXmasTwinkle {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.09); }
+}
+
+/* Framed corner Christmas trees above the garland. */
+.home-christmas-trees {
+    display: none;
+}
+
+.christmas-theme .home-christmas-trees {
+    display: flex;
+    position: absolute;
+    inset: auto clamp(14px, 4vw, 56px) 38px;
+    z-index: 3;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.home-christmas-trees span {
+    position: relative;
+    width: clamp(48px, 9vw, 122px);
+    aspect-ratio: 4 / 5;
+    filter: drop-shadow(0 4px 10px rgba(4, 24, 15, 0.55));
+}
+
+.home-christmas-trees span::before,
+.home-christmas-trees span::after {
+    content: "";
+    position: absolute;
+}
+
+.home-christmas-trees span::before {
+    inset: 11% 0 0;
+    background:
+        /* Warm glowing ornaments + pearl highlights */
+        radial-gradient(circle at 50% 25%, var(--xmas-gold-pale) 2%, var(--xmas-gold-light) 3.6%, transparent 5.5%),
+        radial-gradient(circle at 38% 49%, #ff9b95 1.5%, var(--xmas-crimson-bright) 3.8%, transparent 5.5%),
+        radial-gradient(circle at 63% 57%, var(--xmas-gold-pale) 2%, var(--xmas-gold) 4%, transparent 6%),
+        radial-gradient(circle at 28% 76%, var(--xmas-gold-pale) 1.8%, var(--xmas-gold-light) 3.6%, transparent 5.5%),
+        radial-gradient(circle at 51% 71%, #ff9b95 1.5%, var(--xmas-crimson-bright) 3.6%, transparent 5.2%),
+        radial-gradient(circle at 73% 79%, var(--xmas-gold-pale) 2%, var(--xmas-gold) 4%, transparent 6%),
+        /* Delicate diagonal gold tinsel glint */
+        linear-gradient(168deg, transparent 36%, rgba(246, 223, 152, 0.34) 37.5% 39.5%, transparent 41%,
+            transparent 60%, rgba(246, 223, 152, 0.3) 61.5% 63.5%, transparent 65%),
+        /* Layered pine foliage shading */
+        linear-gradient(155deg, #6ab286 0%, #276e4b 44%, #0b3a25 90%);
+    clip-path: polygon(
+        50% 0,
+        73% 32%, 62% 32%,
+        86% 60%, 73% 60%,
+        100% 90%, 58% 90%,
+        58% 100%, 42% 100%, 42% 90%,
+        0 90%, 27% 60%, 14% 60%,
+        38% 32%, 27% 32%
+    );
+}
+
+/* Luminous golden Bethlehem star topper. */
+.home-christmas-trees span::after {
+    inset: 0 auto auto 39%;
+    width: 22%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 45%, #fffef2 0%, #ffe59e 58%, #eaba3b 100%);
+    clip-path: polygon(50% 0, 62% 35%, 100% 38%, 72% 62%, 80% 100%, 50% 78%, 20% 100%, 28% 62%, 0 38%, 38% 35%);
+    filter: drop-shadow(0 0 6px rgba(255, 229, 158, 0.85));
+    animation: gncXmasStarGlow 3.6s ease-in-out infinite;
+}
+
+@keyframes gncXmasStarGlow {
+    0%, 100% { filter: drop-shadow(0 0 5px rgba(255, 229, 158, 0.72)); }
+    50% { filter: drop-shadow(0 0 10px rgba(255, 240, 185, 0.98)); }
+}
+
+@media (max-width: 575.98px) {
+    .home-christmas-trees span:last-child {
+        margin-inline-end: 64px;
+    }
+}
+
+/* Festive scroll progress bar & hero active indicator */
+.christmas-theme .gnc-scroll-progress {
+    background: linear-gradient(90deg, var(--xmas-crimson), var(--xmas-gold), var(--xmas-pine-mid));
+}
+
+.christmas-theme .hero-dots span.active {
+    background-color: var(--xmas-gold-light);
+    box-shadow: 0 0 0 2px rgba(179, 49, 45, 0.7), 0 0 10px rgba(246, 223, 152, 0.75);
+}
+
+/* =============================================================
+   NAVBAR & FOOTER SUBTLE HOLIDAY ACCENT TRIM (HOMEPAGE ONLY)
+   ============================================================= */
+
+.christmas-theme .gnc-navbar {
+    box-shadow: 0 2px 0 var(--xmas-gold-light), 0 4px 0 var(--xmas-crimson-deep);
+}
+
+.christmas-theme .gnc-footer {
+    border-top: 4px solid var(--xmas-crimson-deep);
+    box-shadow: inset 0 2px 0 var(--xmas-gold-light);
+}
+
+/* =============================================================
+   PILLARS BANNER: CHAMPAGNE GOLD & CRIMSON RIBBON TRIM
+   ============================================================= */
+
+.christmas-theme .gnc-pillars {
+    border-top-color: var(--xmas-crimson-deep);
+    border-bottom-color: var(--xmas-crimson-deep);
+    background:
+        radial-gradient(ellipse 65% 150% at 50% 50%, rgba(255, 248, 220, 0.72), transparent 72%),
+        repeating-linear-gradient(135deg, rgba(179, 49, 45, 0.06) 0 3px, transparent 3px 15px),
+        linear-gradient(180deg, #f3dc98 0%, #eaba3b 52%, #e0ab2b 100%);
+    box-shadow:
+        inset 0 3px 0 rgba(255, 246, 220, 0.55),
+        inset 0 -3px 0 rgba(255, 246, 220, 0.45);
+}
+
+.christmas-theme .gnc-pillars .pillar-badge,
+.christmas-theme .gnc-pillars .pillar-badge.fides-bg,
+.christmas-theme .gnc-pillars .pillar-badge.scientia-bg,
+.christmas-theme .gnc-pillars .pillar-badge.patria-bg {
+    box-shadow:
+        0 0 0 3px var(--xmas-crimson-deep),
+        0 0 0 7px rgba(255, 246, 220, 0.65),
+        0 10px 18px rgba(7, 51, 32, 0.24);
+}
+
+.christmas-theme .gnc-pillars .pillar-word::after {
+    background: var(--xmas-crimson);
+    box-shadow: 0 0 0 3px rgba(255, 246, 220, 0.55);
+}
+
+/* =============================================================
+   SECTION HEADINGS: ARCHED EVERGREEN SWAG & FESTIVE RIBBON
+   ============================================================= */
+
+/* An arched evergreen bough with golden berries and three specular ornaments. */
+.christmas-theme :is(
+    .gnc-news-head,
+    .gnc-cal-head,
+    .gnc-prog-head,
+    .gnc-campus-map .gnc-programs-header
+)::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: min(100%, 204px);
+    height: 42px;
+    margin: 0 auto 0.7rem;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(7, 51, 32, 0.16));
+    background:
+        /* Specular highlights on hanging baubles */
+        radial-gradient(circle at 24.5% 63%, var(--xmas-gold-pale) 1px, transparent 2px),
+        radial-gradient(circle at 49% 77%, var(--xmas-gold-pale) 1.2px, transparent 2.4px),
+        radial-gradient(circle at 73.5% 63%, var(--xmas-gold-pale) 1px, transparent 2px),
+        /* Three hanging ornaments */
+        radial-gradient(circle at 26% 67%, var(--xmas-crimson-bright) 0 1.8px, var(--xmas-crimson) 2px 4.6px, var(--xmas-gold-light) 5.6px, transparent 6.5px),
+        radial-gradient(circle at 50% 81%, #fff4c9 0 1.8px, var(--xmas-gold) 2px 5.6px, var(--xmas-gold-pale) 6.6px, transparent 7.6px),
+        radial-gradient(circle at 74% 67%, var(--xmas-crimson-bright) 0 1.8px, var(--xmas-crimson) 2px 4.6px, var(--xmas-gold-light) 5.6px, transparent 6.5px),
+        /* Center holly berry cluster */
+        radial-gradient(circle at 48% 18%, var(--xmas-crimson) 2px, transparent 2.8px),
+        radial-gradient(circle at 52% 18%, var(--xmas-crimson) 2px, transparent 2.8px),
+        radial-gradient(circle at 50% 13%, var(--xmas-crimson-bright) 2px, transparent 2.8px),
+        /* Gold hanging cords */
+        linear-gradient(#c89a39, #c89a39) 26% 56% / 1.5px 14px no-repeat,
+        linear-gradient(#c89a39, #c89a39) 50% 63% / 1.5px 19px no-repeat,
+        linear-gradient(#c89a39, #c89a39) 74% 56% / 1.5px 14px no-repeat,
+        /* Arched gold-rimmed evergreen swag */
+        radial-gradient(ellipse 58% 48% at 50% -8%, transparent 84%, var(--xmas-gold-light) 88%, var(--xmas-pine-mid) 93%, transparent 100%),
+        repeating-linear-gradient(135deg, #12452f 0 5px, var(--xmas-pine-light) 5px 8px, #1e5e3f 8px 12px) center top / 100% 12px no-repeat;
+}
+
+.christmas-theme .gnc-news-heading::after,
+.christmas-theme .gnc-prog-heading::after,
+.christmas-theme .gnc-president-title::after {
+    background: var(--christmas-ribbon);
+}
+
+/* =============================================================
+   CALENDAR SECTION
+   ============================================================= */
+
+.christmas-theme .gnc-cal-sec {
+    border-top-color: var(--xmas-crimson-deep);
+    background-color: #fbf8f2;
+}
+
+.christmas-theme .gnc-cal-heading span {
+    background: linear-gradient(transparent 64%, var(--xmas-crimson-soft) 64%);
+}
+
+.christmas-theme .gnc-cal-sec :is(.gnc-cal-card, .gnc-upcoming-card) {
+    outline: 1px solid #b8ccb9;
+    box-shadow: 0 10px 26px rgba(7, 51, 32, 0.07), inset 0 3px 0 var(--xmas-gold-light);
+}
+
+.christmas-theme .gnc-cal-sec .gnc-cal-today,
+.christmas-theme .gnc-cal-sec .gnc-cal-hasevent.gnc-cal-today {
+    box-shadow: inset 0 0 0 2px var(--xmas-crimson);
+    background: #fff9ec;
+}
+
+/* =============================================================
+   PRESIDENT'S MESSAGE SECTION
+   ============================================================= */
+
+.christmas-theme .gnc-president {
+    background:
+        var(--christmas-ribbon) top / 100% 4px no-repeat,
+        radial-gradient(ellipse 70% 80% at 15% 20%, rgba(246, 223, 152, 0.28), transparent 65%),
+        linear-gradient(125deg, #f8efe0 0%, #fffcf5 55%, #f5efe6 100%);
+}
+
+.christmas-theme .gnc-president-card {
+    outline: 2px solid #c89a39;
+    outline-offset: 5px;
+    box-shadow: 0 14px 32px rgba(7, 51, 32, 0.12);
+}
+
+/* =============================================================
+   CAMPUS MAP SECTION
+   ============================================================= */
+
+.christmas-theme .gnc-campus-map {
+    background:
+        var(--christmas-ribbon) top / 100% 5px no-repeat,
+        linear-gradient(180deg, #f7f2ea 0%, #f3ece2 100%);
+}
+
+.christmas-theme .gnc-campus-map .gnc-map-frame {
+    outline: 2px solid var(--xmas-crimson-deep);
+    outline-offset: 3px;
+    box-shadow: 0 14px 30px rgba(7, 51, 32, 0.1);
+}
+
+/* =============================================================
+   REDUCED MOTION SUPPORT
+   ============================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-theme .hero-slideshow::before,
+    .christmas-theme .hero-slideshow::after,
+    .home-christmas-trees span::after {
+        animation: none;
+    }
+}

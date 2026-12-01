@@ -1,0 +1,31 @@
+/* Public UI surfaces use square corners, including Bootstrap radius utilities. */
+@layer gnc-public-corners {
+    body :not(input[type="radio"], .spinner-border, .spinner-grow, svg, svg *,
+        .gnc-pillars .pillar-badge, .gnc-pin-arrow, .hero-slideshow .slide-arrow, .hero-dots span,
+        .timeline-dot, .logo-wrapper .logo-ring, .logo-wrapper .overlap-logo, .vm-icon-circle,
+        .dept-statement-icon, .template-vm-icon, .fcar-arrow, .fcar-dot,
+        .fee-notice-icon, .fee-policy-icon, .fee-online-icon,
+        .core-values-main, .core-values-main *, .logo-meaning-content-section, .logo-meaning-content-section *,
+        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .community-mission-orb,
+        .gncbot-avatar, .gncbot-avatar img),
+    body :not(input[type="radio"], .spinner-border, .spinner-grow, svg, svg *,
+        .gnc-pillars .pillar-badge, .gnc-pin-arrow, .hero-slideshow .slide-arrow, .hero-dots span,
+        .timeline-dot, .logo-wrapper .logo-ring, .logo-wrapper .overlap-logo, .vm-icon-circle,
+        .dept-statement-icon, .template-vm-icon, .fcar-arrow, .fcar-dot,
+        .fee-notice-icon, .fee-policy-icon, .fee-online-icon,
+        .core-values-main, .core-values-main *, .logo-meaning-content-section, .logo-meaning-content-section *,
+        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .community-mission-orb,
+        .gncbot-avatar, .gncbot-avatar img,
+        .alumni-survey-circle)::before,
+    body :not(input[type="radio"], .spinner-border, .spinner-grow, svg, svg *,
+        .gnc-pillars .pillar-badge, .gnc-pin-arrow, .hero-slideshow .slide-arrow, .hero-dots span,
+        .timeline-dot, .logo-wrapper .logo-ring, .logo-wrapper .overlap-logo, .vm-icon-circle,
+        .dept-statement-icon, .template-vm-icon, .fcar-arrow, .fcar-dot,
+        .fee-notice-icon, .fee-policy-icon, .fee-online-icon,
+        .core-values-main, .core-values-main *, .logo-meaning-content-section, .logo-meaning-content-section *,
+        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .community-mission-orb,
+        .gncbot-avatar, .gncbot-avatar img,
+        .alumni-survey-banner, .alumni-survey-circle)::after {
+        border-radius: 0 !important;
+    }
+}

@@ -6,7 +6,7 @@
         var pending=Promise.resolve(), connecting=Promise.resolve(), timer=0, lastInteraction=Date.now(), lastEdit=0;
         var disposed=false, offline=false, stale=false, users=[], stopped=false, sending=false, failureMessage='';
         var polling=false, failures=0, nextPoll=0;
-        var reservation=null, owned=false, canTakeover=false, lost=false, verifiedAt=0;
+        var reservation=null, owned=false, canTakeover=false, lost=false, verifiedAt=0, changingMode=false;
         var button=document.getElementById('vePresenceButton'), panel=document.getElementById('vePresencePanel');
         var list=document.getElementById('vePresenceList'), warning=document.getElementById('vePresenceWarning');
         var message=document.getElementById('vePresenceMessage'), recovery=document.getElementById('vePresenceRecovery');
@@ -21,8 +21,12 @@
         function activity(){return !options.preview()&&(Date.now()-lastEdit<15000||options.dirty())?'editing':'viewing';}
         function initials(name){return name.trim().split(/\s+/).slice(0,2).map(function(word){return Array.from(word)[0]||'';}).join('').toUpperCase();}
         function paint(){
-            start.textContent=owned?'Finish editing':'Start editing';
-            start.disabled=offline||options.busy()||(!owned&&!!reservation);
+            start.textContent=changingMode?'Please wait…':offline?'Editing unavailable':owned?'Exit editing':'Start editing';
+            start.classList.toggle('is-editing',editable());
+            start.setAttribute('aria-pressed',String(editable()));
+            start.setAttribute('aria-busy',String(changingMode));
+            start.title=owned?'Exit editing and keep pending changes':'Start editing this page';
+            start.disabled=changingMode||offline||options.busy()||(!owned&&!!reservation);
             takeover.hidden=owned||!reservation||!canTakeover;takeover.disabled=offline||options.busy();
             count.textContent=offline?'—':String(users.length);
             button.title=offline?'Active users unavailable':'Active users on this page: '+users.length;
@@ -63,7 +67,7 @@
         function accept(data){users=data.users||users;stale=!!data.stale;reservation=data.reservation||null;var wasOwned=owned;owned=!!(reservation&&reservation.owned);if(wasOwned&&!owned)lost=true;if(owned)lost=false;verifiedAt=Date.now();canTakeover=!!data.can_takeover;offline=false;failureMessage='';failures=0;nextPoll=0;stopped=false;paint();access();}
         async function acquire(take){await connecting;accept(await call(take?'takeover':'acquire',take?{confirmed:'1'}:{}));return editable();}
         async function release(){if(token){await call('release');owned=false;reservation=null;paint();access();}}
-        start.addEventListener('click',async function(){try{if(owned)await release();else await acquire(false);}catch(error){failureMessage=error.message;options.notify(error.message,'error');poll();}});
+        start.addEventListener('click',async function(){if(changingMode||start.disabled)return;changingMode=true;paint();try{if(owned)await release();else await acquire(false);}catch(error){failureMessage=error.message;options.notify(error.message,'error');poll();}finally{changingMode=false;paint();}});
         takeover.addEventListener('click',async function(){if(await window.AdminDialogs.confirm('Take over editing from '+reservation.name+'? Their draft will be preserved and their editing access will stop.')){try{await acquire(true);}catch(error){options.notify(error.message,'error');}}});
         function beacon(action,peer){if(!peer)return;var body=new URLSearchParams({action:action,csrf_token:options.csrf,token:peer});navigator.sendBeacon(endpoint,body);}
         function schedule(){clearTimeout(timer);if(!disposed&&!stopped)timer=setTimeout(poll,Math.max(5000,nextPoll-Date.now()));}

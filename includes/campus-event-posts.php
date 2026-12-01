@@ -3,7 +3,7 @@ require_once __DIR__ . '/event-categories.php';
 require_once __DIR__ . '/announcement-categories.php';
 require_once __DIR__ . '/facebook-post-categories.php';
 
-function campusEventPosts(PDO $db, array $query, string $category = 'School Event', bool $includeEvents = false): array {
+function campusEventPosts(PDO $db, array $query, string $category = 'Campus Events', bool $includeEvents = false): array {
     // Keep categorized public posts in one dated feed, independent of the calendar month.
     $announcementCategory = announcementCategoryCondition($db, 'a', true);
     $facebookCategory = facebookPostCategoryCondition($db, 'f', true);
@@ -28,8 +28,7 @@ function campusEventPosts(PDO $db, array $query, string $category = 'School Even
         FROM fb_posts_cache f
         LEFT JOIN media_library m ON m.media_id = f.image_media_id
         WHERE $facebookCategory";
-    $newsCategory = $category === 'School Event' ? 'Campus Events' : $category;
-    $params = [$category, $newsCategory, $category, $category];
+    $params = [$category, $category, $category, $category];
     if ($includeEvents) {
         $feedSql .= " UNION ALL
             SELECT e.event_id AS post_id, 'event' AS post_type,

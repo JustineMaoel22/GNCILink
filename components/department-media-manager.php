@@ -15,6 +15,7 @@
  */
 require_once __DIR__ . '/department-public.php';
 $departmentManagerIsBasic = $departmentManagerIsBasic ?? false;
+$departmentManagerColorsOnly = !$departmentManagerIsBasic;
 $departmentManagerTitle = $departmentManagerIsBasic ? 'Basic Education Departments' : 'College Departments';
 // Both managers share the same cards and editing controls, scoped to their section.
 // Keep archived departments available so managers can restore them.
@@ -41,16 +42,22 @@ if (empty($csrfToken)) {
         <div class="dept-intro-main">
             <strong class="dept-intro-title"><i class="bi bi-diagram-3"></i> <?= htmlspecialchars($departmentManagerTitle) ?></strong>
             <p class="dept-intro-text">
+                <?php if ($departmentManagerColorsOnly): ?>
+                Choose a department to adjust its color or manage its visibility. Edit text, images and programs directly on the page preview.
+                <?php else: ?>
                 Each box below is one department on the website. <b>Click a department to edit it.</b>
                 Your changes show on the website as soon as you press <b>Save</b>.
+                <?php endif; ?>
             </p>
+            <?php if (!$departmentManagerColorsOnly): ?>
             <div class="dept-steps">
                 <span><b>1</b> Click a department</span>
                 <span><b>2</b> Pick a section and change it</span>
                 <span><b>3</b> Press Save</span>
             </div>
+            <?php endif; ?>
         </div>
-        <?php if (!$departmentManagerIsBasic): ?>
+        <?php if (!$departmentManagerIsBasic && !$departmentManagerColorsOnly): ?>
         <button type="button" class="btn-gnc-gold dept-add-main" id="btn-add-department">
             <i class="bi bi-plus-lg"></i> Add a New Department
         </button>
@@ -59,7 +66,7 @@ if (empty($csrfToken)) {
 </div>
 
 <!-- ── Create form ── -->
-<?php if (!$departmentManagerIsBasic): ?>
+<?php if (!$departmentManagerIsBasic && !$departmentManagerColorsOnly): ?>
 <div class="data-card mb-3" id="dept-create-card" style="display:none">
     <div class="data-card-header">
         <span class="data-card-title"><i class="bi bi-building-add me-1"></i> Add a New Department</span>
@@ -95,7 +102,7 @@ if (empty($csrfToken)) {
             <?php if ($departmentManagerIsBasic): ?>
             <p>No Basic Education departments found.</p>
             <?php else: ?>
-            <p>There are no departments yet. Press <b>Add a New Department</b> above to create the first one — it appears on the website as soon as it is saved.</p>
+            <p>There are no departments yet. Add a department from the page preview to get started.</p>
             <?php endif; ?>
         </div>
     </div>
@@ -158,9 +165,10 @@ if (empty($csrfToken)) {
 
             <!-- ── Tabs ── -->
             <div class="dept-tabs" role="tablist">
-                <button type="button" class="dept-tab" data-tab="text" data-label="Page text">
-                    <i class="bi bi-fonts"></i> Page text <span class="dept-tab-dot" hidden title="Unsaved changes"></span>
+                <button type="button" class="dept-tab" data-tab="text" data-label="<?= $departmentManagerColorsOnly ? 'Colors' : 'Page text' ?>">
+                    <i class="bi bi-<?= $departmentManagerColorsOnly ? 'palette' : 'fonts' ?>"></i> <?= $departmentManagerColorsOnly ? 'Colors' : 'Page text' ?> <span class="dept-tab-dot" hidden title="Unsaved changes"></span>
                 </button>
+                <?php if (!$departmentManagerColorsOnly): ?>
                 <button type="button" class="dept-tab" data-tab="logo" data-label="Logo">
                     <i class="bi bi-image"></i> Logo <span class="dept-tab-dot" hidden title="Unsaved changes"></span>
                 </button>
@@ -170,6 +178,7 @@ if (empty($csrfToken)) {
                 <button type="button" class="dept-tab" data-tab="dean" data-label="Head of Office">
                     <i class="bi bi-person-badge"></i> Head of Office <span class="dept-tab-dot" hidden title="Unsaved changes"></span>
                 </button>
+                <?php endif; ?>
                 <button type="button" class="dept-tab" data-tab="more" data-label="Hide or Delete">
                     <i class="bi bi-gear"></i> Hide or Delete
                 </button>
@@ -177,19 +186,21 @@ if (empty($csrfToken)) {
 
             <!-- ═════ Tab: Page text ═════ -->
             <div class="dept-panel" data-panel="text">
-                <p class="dept-panel-intro">The words and details that describe this department on the website. Press <b>Save page text</b> when you are done.</p>
+                <p class="dept-panel-intro"><?= $departmentManagerColorsOnly ? 'Choose a preset or custom color, then save your color.' : 'The words and details that describe this department on the website. Press Save page text when you are done.' ?></p>
 
                 <div class="dept-block">
-                    <div class="dept-block-title"><i class="bi bi-card-heading"></i> Name &amp; list card <small>How this department looks in the <?= htmlspecialchars($departmentManagerTitle) ?> list</small></div>
+                    <div class="dept-block-title"><i class="bi bi-card-heading"></i> <?= $departmentManagerColorsOnly ? 'Department color' : 'Name &amp; list card' ?> <small>How this department looks in the <?= htmlspecialchars($departmentManagerTitle) ?> list</small></div>
                     <div class="row g-4">
                         <div class="col-lg-7">
                             <div class="row g-3">
+                                <?php if (!$departmentManagerColorsOnly): ?>
                                 <div class="col-12">
                                     <label class="dept-label">Department name <span class="dept-req">*</span></label>
                                     <input type="text" class="form-control details-name-input" maxlength="255" autocomplete="off"
                                            placeholder="e.g. College of Business Administration">
                                     <div class="dept-help">The title shown for this department everywhere on the website.</div>
                                 </div>
+                                <?php endif; ?>
                                 <div class="col-12">
                                     <label class="dept-label">Card color <span class="dept-opt">(optional)</span></label>
                                     <div class="dept-swatches" role="group" aria-label="Card color">
@@ -213,12 +224,14 @@ if (empty($csrfToken)) {
                                         <input type="text" class="form-control details-theme-input mt-2" maxlength="7" placeholder="e.g. #1F5E2C" aria-label="Color code">
                                     </details>
                                 </div>
+                                <?php if (!$departmentManagerColorsOnly): ?>
                                 <div class="col-12">
                                     <label class="dept-label">Short description <span class="dept-opt">(optional)</span></label>
                                     <textarea class="form-control details-description-input" rows="2" maxlength="2000"
                                               placeholder="e.g. Developing future business leaders and entrepreneurs in Pampanga."></textarea>
                                     <div class="dept-help">The list card shows the first sentences of <b>“About this department”</b> below. This short description is used on the card <b>only when About is empty</b>.</div>
                                 </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <div class="col-lg-5">
@@ -232,11 +245,12 @@ if (empty($csrfToken)) {
                                 </div>
                                 <div class="dpv-btn">View Department <i class="bi bi-arrow-right"></i></div>
                             </div>
-                            <div class="dept-help">The logo comes from the Logo tab.</div>
+                            <div class="dept-help"><?= $departmentManagerColorsOnly ? 'Edit the logo and text on the page preview.' : 'The logo comes from the Logo tab.' ?></div>
                         </div>
                     </div>
                 </div>
 
+                <?php if (!$departmentManagerColorsOnly): ?>
                 <div class="dept-block">
                     <div class="dept-block-title"><i class="bi bi-file-text"></i> Department page <small>What visitors read after they open the department</small></div>
                     <div class="row g-3">
@@ -271,13 +285,15 @@ Modern facilities</pre>
                     </div>
                 </div>
 
+                <?php endif; ?>
                 <div class="details-alert alert d-none mt-3 mb-0"></div>
                 <div class="dept-actions">
                     <button type="button" class="btn btn-outline-secondary btn-details-reset" disabled><i class="bi bi-arrow-counterclockwise"></i> Undo changes</button>
-                    <button data-content-publish type="button" class="btn-gnc-primary btn-details-save" disabled>Save page text</button>
+                    <button data-content-publish type="button" class="btn-gnc-primary btn-details-save" disabled><?= $departmentManagerColorsOnly ? 'Save color' : 'Save page text' ?></button>
                 </div>
             </div>
 
+            <?php if (!$departmentManagerColorsOnly): ?>
             <!-- ═════ Tab: Logo ═════ -->
             <div class="dept-panel" data-panel="logo" hidden>
                 <p class="dept-panel-intro">The department's logo, shown on its card and at the top of its page.</p>
@@ -428,6 +444,7 @@ Modern facilities</pre>
                 </div>
             </div>
 
+            <?php endif; ?>
             <!-- ═════ Tab: Hide or Delete ═════ -->
             <div class="dept-panel" data-panel="more" hidden>
                 <div class="dept-setting">
@@ -955,11 +972,13 @@ body.gnc-confirm-open { overflow: hidden; }
 
         /* ---------- Details ---------- */
         var dEls = {
+            <?php if (!$departmentManagerColorsOnly): ?>
             dept_name:    $('.details-name-input'),
             description:  $('.details-description-input'),
             about_text:   $('.details-about-input'),
             facebook_url: $('.details-facebook-input'),
             office_label: $('.details-office-input'),
+            <?php endif; ?>
             theme_color:  $('.details-theme-input')
         };
         var dSave = $('.btn-details-save'), dReset = $('.btn-details-reset'), dAlert = $('.details-alert');
@@ -969,6 +988,9 @@ body.gnc-confirm-open { overflow: hidden; }
         function savedVal(k) {
             if (k === 'dept_name') return current.dept_name || current.name || '';
             return current[k] || '';
+        }
+        function detailVal(k) {
+            return dEls[k] ? dEls[k].value : savedVal(k);
         }
         function fillDetails() {
             Object.keys(dEls).forEach(function (k) { dEls[k].value = savedVal(k); });
@@ -989,7 +1011,7 @@ body.gnc-confirm-open { overflow: hidden; }
             pvImg = $('.dpv-logo-img'), pvPh = $('.dpv-logo-ph');
         // Same rule as the website: the first two sentences of "About", or the short description when About is empty.
         function previewText() {
-            var src = norm(dEls.about_text.value) || norm(dEls.description.value);
+            var src = norm(detailVal('about_text')) || norm(detailVal('description'));
             var text = src.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
             if (!text) return '';
             var max = 160, trimmed = false;
@@ -1004,11 +1026,11 @@ body.gnc-confirm-open { overflow: hidden; }
         }
         function renderPreview() {
             if (!pvCard) return;
-            pvTitle.textContent = dEls.dept_name.value.trim() || 'Department name';
+            pvTitle.textContent = detailVal('dept_name').trim() || 'Department name';
             pvDesc.textContent = previewText() || 'The first sentences of “About this department” appear here.';
             var col = dEls.theme_color.value.trim();
             pvCard.style.setProperty('--accent', /^#[0-9a-fA-F]{6}$/.test(col) ? col : '#14609A');
-            var url = logoPreviewUrl || (!logoPending.remove && current.logo_url) || null;
+            var url = logoPreviewUrl || ((!logoPending || !logoPending.remove) && current.logo_url) || null;
             if (url) { pvImg.src = url; pvImg.hidden = false; pvPh.hidden = true; }
             else     { pvImg.removeAttribute('src'); pvImg.hidden = true; pvPh.hidden = false; }
         }
@@ -1017,12 +1039,14 @@ body.gnc-confirm-open { overflow: hidden; }
         });
         dReset.addEventListener('click', function () { fillDetails(); hideAlert(dAlert); renderDetails(); });
         dSave.addEventListener('click', function () {
-            if (dEls.dept_name.value.trim() === '') { showAlert(dAlert, 'Please enter a department name.', true); return; }
+            if (detailVal('dept_name').trim() === '') { showAlert(dAlert, 'Please enter a department name.', true); return; }
 
             var btn = this, original = btn.textContent;
             btn.disabled = true; dReset.disabled = true; btn.textContent = 'Saving…';
 
             var fields = { action: 'save_department_details', dept_id: current.dept_id };
+            // The existing details endpoint expects the full record; preserve all canvas-managed text.
+            ['dept_name', 'description', 'about_text', 'hero_text', 'facebook_url', 'office_label'].forEach(function (k) { fields[k] = detailVal(k); });
             Object.keys(dEls).forEach(function (k) { fields[k] = dEls[k].value; });
 
             apiPost(fields).then(function (data) {
@@ -1045,6 +1069,8 @@ body.gnc-confirm-open { overflow: hidden; }
             }).finally(function () { btn.textContent = original; });
         });
 
+        var logoPending = null, logoPreviewUrl = null;
+        <?php if (!$departmentManagerColorsOnly): ?>
         /* ---------- Logo ---------- */
         var logoPending = { file: null, remove: false };
         var logoPreviewUrl = null;
@@ -1304,6 +1330,7 @@ body.gnc-confirm-open { overflow: hidden; }
             render();
         });
 
+        <?php endif; ?>
         /* ---------- Friendlier UX: summary logo, tabs, colour picker, unsaved-changes tracking ---------- */
         var sumImg = $('.sum-logo-img'), sumPh = $('.sum-logo-ph');
         function renderSummaryLogo() {
@@ -1449,8 +1476,11 @@ body.gnc-confirm-open { overflow: hidden; }
 
         /* ---------- Init ---------- */
         fillDetails(); renderDetails();
+        renderSummaryLogo();
+        <?php if (!$departmentManagerColorsOnly): ?>
         renderLogo();
         fillDean(); renderDean();
+        <?php endif; ?>
         renderArchive();
     });
 

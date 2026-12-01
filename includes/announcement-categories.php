@@ -3,6 +3,7 @@
 /** Available announcement choices; retain database IDs and legacy event naming. */
 function getAnnouncementCategoryLabels(): array {
     return [
+        'Campus Events' => 'Campus Events',
         'Holiday' => 'Holiday',
         'Job Opportunities' => 'Job Opportunities',
         'Reminder' => 'Reminder',
