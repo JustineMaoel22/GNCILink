@@ -180,11 +180,7 @@ function imageUploadGdMetadata(string $path, int $type): array {
 
 /** GD fallback for static photos; never flatten animations or silently accept large dimensions. */
 function imageUploadOptimizeGd(string $path, array $info, int $originalSize): void {
-    $orientation = 1;
-    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-        $exif = @exif_read_data($path);
-        $orientation = (int)($exif['Orientation'] ?? 1);
-    }
+    $orientation = $info[2] === IMAGETYPE_JPEG ? mediaImageJpegOrientation($path) : 1;
     // Keep EXIF and sensor orientation together; browsers apply the retained orientation.
     $rotated = in_array($orientation, [5, 6, 7, 8], true);
     $maxWidth = $rotated ? IMAGE_UPLOAD_MAX_HEIGHT : IMAGE_UPLOAD_MAX_WIDTH;

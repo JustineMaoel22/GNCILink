@@ -1,9 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/privacy.php';
 require_once __DIR__ . '/../includes/breadcrumbs.php';
-require_once __DIR__ . '/../admin/settings-functions.php';
-try { $gncStudentEmailUrl=studentEmailUrl(); }
-catch (Throwable $exception) { $gncStudentEmailUrl=GNC_STUDENT_EMAIL_DEFAULT_URL; error_log('Student email link setting unavailable.'); }
 /**
  * Shared navbar partial.
  *
@@ -51,6 +48,7 @@ $isAdmissions  = $activeSection === 'admissions';
 $isStudentLife = $activeSection === 'student-life';
 $isNewsAndAnnouncement = $activeSection === 'news-and-announcement';
 $isContactUs = $activeSection === 'contact-us';
+$isPortals = $activeSection === 'portals';
 
 /* Academic categories share one data source between desktop and mobile.
    College departments/programs are attached from the existing database below. */
@@ -250,17 +248,19 @@ $studentLifeGroups = [
         ['label' => 'Athletics and Sports', 'href' => '/pages/student%20life/athletics-sports.php'],
     ]],
     ['heading' => 'Student Resources', 'items' => [
-        ['label' => 'Student Portal', 'href' => '/coming-soon.php', 'target' => '_blank'],
-        ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osagnc.com/', 'target' => '_blank'],
         ['label' => 'OSA Student Grievance', 'href' => 'https://docs.google.com/forms/d/e/1FAIpQLSc0ZkdNZ12ITe7ZgPCnUyHGkt7d1GvJhKrtFKP-3pdn9Grnwg/viewform', 'target' => '_blank'],
-        ['label' => 'GNCI Library', 'href' => 'http://library.gncipampanga.com/', 'target' => '_blank'],
-        ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/loginpage.php', 'target' => '_blank'],
         ['label' => 'Frequently Asked Questions', 'href' => '/pages/faq.php'],
     ]],
     ['heading' => 'Our Community', 'items' => [
         ['label' => 'Student Achievements', 'href' => '/pages/student%20life/student-achievement.php'],
         ['label' => 'Alumni', 'href' => '/pages/alumni.php'],
     ]],
+];
+$portalItems = [
+    ['label' => 'Student Portal', 'href' => '/coming-soon.php', 'target' => '_blank'],
+    ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osagnc.com/', 'target' => '_blank'],
+    ['label' => 'GNCI Library', 'href' => 'http://library.gncipampanga.com/', 'target' => '_blank'],
+    ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/loginpage.php', 'target' => '_blank'],
 ];
 
 $e = function ($s) {
@@ -425,20 +425,23 @@ $renderMobileGroups = function (array $groups) use ($renderMobileMenu, $e) {
                     </ul>
                 </li>
 
+                <li class="nav-item dropdown <?= $isPortals ? 'active' : '' ?>">
+                    <a class="nav-link dropdown-toggle <?= $isPortals ? 'active' : '' ?>" href="#" id="portalsDropdown" role="button"
+                       data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">Portals</a>
+                    <ul class="dropdown-menu gnc-dropdown-menu gnc-portals-menu" aria-labelledby="portalsDropdown">
+                        <?php foreach ($portalItems as $portal): ?>
+                        <li>
+                            <a class="dropdown-item" href="<?= $e($portal['href']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($portal['label']) ?></a>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+
                 <li class="nav-item <?= $isNewsAndAnnouncement ? 'active' : '' ?>">
                     <a class="nav-link <?= $isNewsAndAnnouncement ? 'active' : '' ?>" href="/pages/news-and-announcement.php">News & Announcements</a>
                 </li>
                 <li class="nav-item <?= $isContactUs ? 'active' : '' ?>">
                     <a class="nav-link <?= $isContactUs ? 'active' : '' ?>" href="/pages/contact-us.php">Contact Us</a>
-                </li>
-
-                <li class="nav-item ms-2">
-                    <a class="btn-portal" href="<?= htmlspecialchars($gncStudentEmailUrl,ENT_QUOTES,'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
-                            <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
-                        </svg>
-                        Access Student Email
-                    </a>
                 </li>
             </ul>
         </div>
@@ -506,6 +509,23 @@ $renderMobileGroups = function (array $groups) use ($renderMobileMenu, $e) {
                 </div>
             </li>
 
+            <li class="gnc-mobile-item <?= $isPortals ? 'active' : '' ?>">
+                <a href="#" class="gnc-mobile-link" data-bs-toggle="collapse" data-bs-target="#mPortals" aria-expanded="<?= $isPortals ? 'true' : 'false' ?>">
+                    <i class="bi bi-grid-fill" aria-hidden="true"></i>
+                    <span>Portals</span>
+                    <i class="bi bi-chevron-down gnc-chevron ms-auto" aria-hidden="true"></i>
+                </a>
+                <div class="collapse gnc-submenu <?= $isPortals ? 'show' : '' ?>" id="mPortals">
+                    <ul class="list-unstyled mb-0 gnc-mobile-portals-list">
+                        <?php foreach ($portalItems as $portal): ?>
+                        <li>
+                            <a href="<?= $e($portal['href']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($portal['label']) ?></a>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </li>
+
             <li class="gnc-mobile-item <?= $isNewsAndAnnouncement ? 'active' : '' ?>">
                 <a href="/pages/news-and-announcement.php" class="gnc-mobile-link">
                     <i class="bi bi-calendar-event-fill"></i>
@@ -520,15 +540,6 @@ $renderMobileGroups = function (array $groups) use ($renderMobileMenu, $e) {
                 </a>
             </li>
         </ul>
-
-        <div class="gnc-mobile-portal d-grid gap-2">
-            <a class="btn-portal w-100 justify-content-center" href="<?= htmlspecialchars($gncStudentEmailUrl,ENT_QUOTES,'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
-                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
-                </svg>
-                Access Student Email
-            </a>
-        </div>
     </div>
 </div>
 

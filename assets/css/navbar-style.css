@@ -299,7 +299,8 @@ html:not(.gnc-editor-preview) .gnc-navbar .gnc-dropdown-menu .dropdown-item:hove
 
 @media (min-width: 1200px) {
     html:not(.gnc-editor-preview) .gnc-navbar .nav-item.dropdown:hover > .gnc-dropdown-menu,
-    .gnc-navbar .nav-item.dropdown.show > .gnc-dropdown-menu {
+    .gnc-navbar .nav-item.dropdown.show > .gnc-dropdown-menu,
+    .gnc-navbar .nav-item.dropdown > .gnc-dropdown-menu.show {
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
@@ -308,7 +309,8 @@ html:not(.gnc-editor-preview) .gnc-navbar .gnc-dropdown-menu .dropdown-item:hove
     }
 }
 
-.gnc-navbar .nav-item.dropdown.show > .gnc-dropdown-menu {
+.gnc-navbar .nav-item.dropdown.show > .gnc-dropdown-menu,
+.gnc-navbar .nav-item.dropdown > .gnc-dropdown-menu.show {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -714,6 +716,20 @@ html:not(.gnc-editor-preview) .gnc-mobile-group-title a:hover,
 .gnc-offcanvas .gnc-mobile-group .gnc-mobile-depth-1 > .gnc-mobile-subrow > a {
     white-space: normal;
     overflow-wrap: anywhere;
+}
+/* Portals dropdown menu (desktop + mobile) */
+@media (min-width: 1200px) {
+    .gnc-navbar .nav-item.dropdown > .gnc-dropdown-menu.gnc-portals-menu {
+        width: clamp(250px, 22vw, 300px);
+        min-width: 250px;
+        top: 100%;
+        left: 0;
+        right: auto;
+        padding: 8px 0;
+    }
+}
+.gnc-submenu .gnc-mobile-portals-list {
+    padding: 0.15rem 0 0.35rem;
 }
 @media (prefers-reduced-motion: reduce) {
     .gnc-navbar .gnc-dropdown-menu,

@@ -73,6 +73,59 @@ function mediaImageRememberOriginal(string $path): void {
     register_shutdown_function(static function () use ($copy) { if (is_file($copy)) @unlink($copy); });
 }
 
+/** Read EXIF orientation (1-8) from JPEG bytes even when PHP's exif extension is unavailable. */
+function mediaImageJpegOrientation(string $path): int {
+    if (function_exists('exif_read_data')) {
+        $orientation = (int)(@exif_read_data($path)['Orientation'] ?? 1);
+        return ($orientation >= 1 && $orientation <= 8) ? $orientation : 1;
+    }
+    $stream = @fopen($path, 'rb');
+    if (!$stream) return 1;
+    try {
+        if (fread($stream, 2) !== "\xff\xd8") return 1;
+        while (!feof($stream)) {
+            $byte = fread($stream, 1);
+            if ($byte === '' || $byte === false) break;
+            if ($byte !== "\xff") continue;
+            do { $marker = fread($stream, 1); } while ($marker === "\xff");
+            if ($marker === '' || $marker === false) break;
+            $code = ord($marker);
+            if ($code === 0xda || $code === 0xd9) break;
+            if ($code === 0x01 || ($code >= 0xd0 && $code <= 0xd8)) continue;
+            $lenBytes = fread($stream, 2);
+            if (strlen($lenBytes) !== 2) break;
+            $length = unpack('n', $lenBytes)[1] - 2;
+            if ($length < 0) break;
+            if ($code !== 0xe1 || $length > 131072) {
+                if (fseek($stream, $length, SEEK_CUR) !== 0) break;
+                continue;
+            }
+            $payload = $length > 0 ? fread($stream, $length) : '';
+            if (strlen($payload) !== $length || !str_starts_with($payload, "Exif\0\0")) continue;
+            $tiff = substr($payload, 6);
+            $tiffLen = strlen($tiff);
+            if ($tiffLen < 8) continue;
+            $order = substr($tiff, 0, 2);
+            if ($order !== 'II' && $order !== 'MM') continue;
+            $u16 = $order === 'II' ? 'v' : 'n';
+            $u32 = $order === 'II' ? 'V' : 'N';
+            if (unpack($u16, substr($tiff, 2, 2))[1] !== 42) continue;
+            $ifd = unpack($u32, substr($tiff, 4, 4))[1];
+            if ($ifd + 2 > $tiffLen) continue;
+            $count = min(128, unpack($u16, substr($tiff, $ifd, 2))[1]);
+            for ($i = 0; $i < $count; $i++) {
+                $entry = $ifd + 2 + $i * 12;
+                if ($entry + 12 > $tiffLen) break;
+                if (unpack($u16, substr($tiff, $entry, 2))[1] === 0x0112) {
+                    $value = unpack($u16, substr($tiff, $entry + 8, 2))[1];
+                    return ($value >= 1 && $value <= 8) ? $value : 1;
+                }
+            }
+        }
+    } finally { fclose($stream); }
+    return 1;
+}
+
 /** Write a separate derivative; preserve dimensions, alpha, orientation and the source. */
 function mediaImageWebp(string $source, string $target, int $quality = 80): bool {
     $info = mediaImageValidate($source);
@@ -82,14 +135,9 @@ function mediaImageWebp(string $source, string $target, int $quality = 80): bool
     $capabilities = mediaUploadCapabilities();
     if (!$capabilities['gd_webp'] && !$capabilities['imagick_webp']) return false;
     $quality = max(75, min(85, $quality));
-    $orientation = 1;
-    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) $orientation = (int)(@exif_read_data($source)['Orientation'] ?? 1);
-    if ($info[2] === IMAGETYPE_JPEG && !function_exists('exif_read_data')) {
-        [$metadata] = imageUploadGdMetadata($source, $info[2]);
-        if (str_contains($metadata, "Exif\0\0") && !$capabilities['imagick_webp']) return false;
-    }
+    $orientation = $info[2] === IMAGETYPE_JPEG ? mediaImageJpegOrientation($source) : 1;
     try {
-        if ($capabilities['gd_webp'] && !($info[2] === IMAGETYPE_JPEG && !function_exists('exif_read_data'))) {
+        if ($capabilities['gd_webp']) {
             $decoder = $info[2] === IMAGETYPE_JPEG ? 'imagecreatefromjpeg' : 'imagecreatefrompng';
             $image = @$decoder($source);
             if (!$image) throw new RuntimeException('Decode failed');
@@ -101,6 +149,10 @@ function mediaImageWebp(string $source, string $target, int $quality = 80): bool
                 $angle = [3=>180, 5=>90, 6=>-90, 7=>-90, 8=>90][$orientation] ?? 0;
                 if ($angle) { $rotated = imagerotate($image, $angle, 0); unset($image); $image = $rotated; }
                 if (!@imagewebp($image, $target, $quality)) throw new RuntimeException('Encoding failed');
+                clearstatcache(true, $target);
+                if (is_file($target) && filesize($target) > IMAGE_UPLOAD_MAX_BYTES && $quality > 75) {
+                    @imagewebp($image, $target, 75);
+                }
             } finally { unset($image); }
         } else {
             $image = new Imagick($source);
