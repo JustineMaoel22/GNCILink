@@ -1,0 +1,41 @@
+User-agent: *
+Allow: /
+
+# Block administrative, authentication, API, preview, and utility paths
+Disallow: /admin/
+Disallow: /api/
+Disallow: /chatbot/
+Disallow: /components/
+Disallow: /config/
+Disallow: /database/
+Disallow: /errors/
+Disallow: /includes/
+Disallow: /tests/
+Disallow: /coming-soon
+Disallow: /coming-soon.php
+Disallow: /offline.html
+Disallow: /login
+Disallow: /logout
+Disallow: /verify-login
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /change-password
+Disallow: /account-password
+Disallow: /dashboard
+Disallow: /content-editor
+Disallow: /manage-users
+Disallow: /manage-news
+Disallow: /manage-announcements
+Disallow: /manage-events
+Disallow: /manage-facebook-posts
+Disallow: /manage-student-achievements
+Disallow: /facebook-integration
+Disallow: /enrollment-steps
+Disallow: /submissions
+Disallow: /activity-logs
+Disallow: /settings
+Disallow: /admin-help
+Disallow: /*?ce_preview=
+Disallow: /*&ce_preview=
+
+Sitemap: https://gncipampanga.com/sitemap.xml

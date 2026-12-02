@@ -87,6 +87,7 @@ ErrorDocument 500 /errors/500.html
     RewriteRule ^uploads/.*\.(php[0-9]*|phtml|pht|phar|cgi|pl|py|sh|shtml|html?|js)([./]|$) - [F,END,NC]
     RewriteRule ^service-worker\.js$ service-worker.php [END]
     RewriteRule ^admin/service-worker\.js$ admin/service-worker.php [END]
+    RewriteRule ^sitemap\.xml$ sitemap.php [END]
 
     # Administrative aliases stay inside the Admin PWA's /admin/ scope.
     # Execute original files directly (dashboard also has an old directory shim).

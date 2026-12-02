@@ -55,6 +55,8 @@ function gncBrowserHtml(string $html, string $legacyPath): string {
     }
     require_once __DIR__ . '/pwa.php';
     $html = gncPwaHtml($html, $legacyPath);
+    require_once __DIR__ . '/seo.php';
+    $html = gncSeoHtml($html, $legacyPath);
     if (strpos($html, '/assets/js/request-guard.js') === false) {
         $guard='<script src="/assets/js/request-guard.js?v='.(int)filemtime(__DIR__.'/../assets/js/request-guard.js').'"></script>';
         $html=preg_replace('~(<head\b[^>]*>)~i','$1'.$guard,$html,1);
