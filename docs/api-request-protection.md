@@ -53,8 +53,8 @@ Provider quotas count actual attempts, including retries, across entry points:
 | Chatbot Gemini | 1000 | 2 × configured chatbot daily message limit |
 | Photo Gemini | 300 | 1500 |
 | Facebook publishing/OAuth Graph requests | 600 | 3000 |
-| Homepage Facebook feed | 30 | 720 |
-| Facebook image downloads | 180 | 4320 |
+| Homepage Facebook feed | 4 | 48 |
+| Facebook image downloads | 24 | 180 |
 | Password breach-range checks | 300 | 1500 |
 | Contact email | 200 | 1000 |
 
@@ -125,13 +125,16 @@ Provider quotas count actual attempts, including retries, across entry points:
   attempts, within the existing 35-second browser deadline. Photo checks keep their
   45-second provider deadline and stop model fallback on 429. The duplicate-face
   review request now times out after 60 seconds.
-- A stale Facebook feed permits one refresh attempt per two minutes, even after
-  an empty/error response. Other visitors use cached records immediately. Refresh
-  networking is bounded to approximately 20 seconds; at most two image candidates
-  per post are attempted. Image downloads accept HTTPS Facebook CDN hosts only,
-  do not follow redirects, and stop at 5 MiB. Unsupported/redirected images retain
-  the existing no-image fallback. Feed credentials moved from the URL to an
-  Authorization header; raw provider errors are no longer logged.
+- A stale Facebook feed (default 30-minute DB cache, configurable via
+  `FB_FEED_CACHE_TTL`) permits at most one refresh attempt per ten minutes,
+  skips Content Editor previews, calendar AJAX queries, and `FB_FEED_ENABLED=false`,
+  and backs off 15–60 minutes on network/provider/rate-limit/auth errors or empty
+  feeds. Other visitors use cached records immediately. Refresh networking is
+  bounded to approximately 20 seconds; at most two image candidates per post are
+  attempted. Image downloads accept HTTPS Facebook CDN hosts only, do not follow
+  redirects, and stop at 5 MiB. Unsupported/redirected images retain the existing
+  no-image fallback. Feed credentials moved from the URL to an Authorization
+  header; raw provider errors are no longer logged.
 
 ## Deployment and monitoring
 

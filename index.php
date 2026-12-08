@@ -3,6 +3,7 @@ require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/fb-categorizer.php';
 require_once __DIR__ . '/includes/facebook-post-url.php';
 require_once __DIR__ . '/includes/facebook-post-image.php';
+require_once __DIR__ . '/includes/facebook-feed-guard.php';
 
 // Content Editor preview (?ce_preview=1): a signed-in editor sees this same page with
 // unpublished slides and small editing markers. Everyone else gets the normal page.
@@ -92,20 +93,34 @@ foreach ($dbNews as $item) {
 // ---------------------------------------------------------------
 function getFacebookPosts(): array {
     $db       = getDB();
-    $cacheTtl = 600; // 10 minutes
+    $cacheTtl = gncFbFeedCacheTtl(); // default 30 minutes (configurable via FB_FEED_CACHE_TTL)
 
-    $lastFetchRow = $db->query("SELECT MAX(fetched_at) AS last_fetch FROM fb_posts_cache")->fetch();
-    $isFresh = !empty($lastFetchRow['last_fetch'])
-        && (time() - strtotime($lastFetchRow['last_fetch']) < $cacheTtl);
+    $lastFetchRow = $db->query("SELECT TIMESTAMPDIFF(SECOND, MAX(fetched_at), NOW()) AS age_seconds FROM fb_posts_cache")->fetch();
+    $ageSeconds = isset($lastFetchRow['age_seconds']) && $lastFetchRow['age_seconds'] !== null
+        ? (int) $lastFetchRow['age_seconds']
+        : null;
 
-    if ($isFresh) {
+    if (gncFbFeedCacheIsFresh($ageSeconds, $cacheTtl)) {
         return fetchCachedFbPostsFromDb($db);
     }
-    // One refresh attempt per two minutes, including failures and empty feeds.
+
+    if (gncFbFeedShouldSkipLiveRefresh(cePreviewActive(), $_GET)) {
+        return fetchCachedFbPostsFromDb($db);
+    }
+
+    $credentials = gncFbFeedCredentials();
+    if ($credentials === null || !function_exists('curl_init')) {
+        return fetchCachedFbPostsFromDb($db);
+    }
+    if (gncFbFeedBackoffActive()) {
+        return fetchCachedFbPostsFromDb($db);
+    }
+
+    // One refresh attempt per 10 minutes, including failures and empty feeds.
     // Other visitors immediately receive the existing cache instead of queueing.
-    try { $refresh=gncRequestConsume('facebook-feed-refresh',1,120); }
+    try { $refresh=gncRequestConsume('facebook-feed-refresh',1,600); }
     catch (Throwable $e) { return fetchCachedFbPostsFromDb($db); }
-    if (!$refresh['allowed'] || !gncIntegrationReserve('facebook-feed',30,720)) return fetchCachedFbPostsFromDb($db);
+    if (!$refresh['allowed'] || !gncIntegrationReserve('facebook-feed',4,48)) return fetchCachedFbPostsFromDb($db);
     $refreshDeadline=microtime(true)+20;
 
     // ---------------------------------------------------------------
@@ -116,7 +131,7 @@ function getFacebookPosts(): array {
     // queries instead of anything that creates tables or takes locks on
     // every request.
     // ---------------------------------------------------------------
-    $maxCallsPerHour = 60;
+    $maxCallsPerHour = 4;
 
     $callsThisHour = (int) $db->query("
         SELECT COUNT(*) FROM fb_api_call_log WHERE called_at > NOW() - INTERVAL 1 HOUR
@@ -130,36 +145,46 @@ function getFacebookPosts(): array {
     $db->exec("INSERT INTO fb_api_call_log (called_at) VALUES (NOW())");
     $db->exec("DELETE FROM fb_api_call_log WHERE called_at <= NOW() - INTERVAL 1 HOUR"); // keep the table small
 
-    $pageId      = $_ENV['FB_PAGE_ID'];
-    $accessToken = $_ENV['FB_ACCESS_TOKEN'];
+    $pageId      = $credentials['page_id'];
+    $accessToken = $credentials['access_token'];
 
     $url = "https://graph.facebook.com/v19.0/{$pageId}/posts"
          . "?fields=id,message,created_time,permalink_url,full_picture,picture,"
          . "attachments{media{image{src}},subattachments{media{image{src}}}}&limit=6";
 
+    $retryAfterHeader = null;
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+    curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
     curl_setopt($ch, CURLOPT_TIMEOUT, 8);
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: Bearer '.$accessToken]);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($ch, CURLOPT_HEADERFUNCTION, static function ($handle, string $headerLine) use (&$retryAfterHeader): int {
+        if (stripos($headerLine, 'Retry-After:') === 0) {
+            $retryAfterHeader = trim(substr($headerLine, 12));
+        }
+        return strlen($headerLine);
+    });
     $raw = curl_exec($ch);
-    $curlErr = curl_error($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    if ($raw === false) {
-        error_log('Facebook feed request failed.');
-        return fetchCachedFbPostsFromDb($db); // serve whatever's already cached, even if stale
-    }
-
-    $response = json_decode($raw, true);
-
-    if (isset($response['error'])) {
-        error_log('Facebook feed provider rejected the request.');
+    $response = is_string($raw) ? json_decode($raw, true) : null;
+    $parsedResponse = is_array($response) ? $response : null;
+    $backoffSeconds = gncFbFeedBackoffSeconds($httpCode, $parsedResponse, $retryAfterHeader, null, $raw === false);
+    if ($backoffSeconds > 0) {
+        gncFbFeedBackoffSet($backoffSeconds);
+        $reason = gncFbFeedIsAuthError($httpCode, $parsedResponse)
+            ? 'auth/permission error'
+            : (gncFbFeedIsRateLimited($httpCode, $parsedResponse) ? 'rate limited' : 'request failed');
+        error_log('Facebook feed ' . $reason . '; backing off for ' . $backoffSeconds . 's.');
         return fetchCachedFbPostsFromDb($db);
     }
 
+    $upserted = 0;
     if (!empty($response['data'])) {
         $existingStmt = $db->prepare("
             SELECT f.image_media_id, m.file_path
@@ -215,7 +240,13 @@ function getFacebookPosts(): array {
                 ':permalink_url'  => $post['permalink_url'] ?? null,
                 ':created_time'   => date('Y-m-d H:i:s', strtotime($post['created_time'])),
             ]);
+            $upserted++;
         }
+    }
+
+    // If Meta returned no text posts, fetched_at did not advance; hold off for a cache window.
+    if ($upserted === 0) {
+        gncFbFeedBackoffSet(min($cacheTtl, 3600));
     }
 
     return fetchCachedFbPostsFromDb($db);
@@ -294,7 +325,7 @@ function downloadAndStoreFbImageAsMedia(PDO $db, string $postId, string $remoteU
     $host=strtolower((string)($parts['host']??''));
     if (($parts['scheme']??'')!=='https' || isset($parts['user']) || isset($parts['pass']) || (isset($parts['port']) && $parts['port']!==443)
         || !preg_match('/(?:^|\.)(?:fbcdn\.net|fbsbx\.com)$/D',$host)) return null;
-    if (!gncIntegrationReserve('facebook-images',180,4320)) return null;
+    if (!gncIntegrationReserve('facebook-images',24,180)) return null;
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $remoteUrl);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);

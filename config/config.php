@@ -123,8 +123,8 @@ define('MAIL_ENCRYPTION', strtolower(trim((string)env('MAIL_ENCRYPTION', 'tls'))
 // ------------------------------------------------------------
 // Facebook Page Feed
 // ------------------------------------------------------------
-define('FB_PAGE_ID', $_ENV['FB_PAGE_ID']);
-define('FB_ACCESS_TOKEN', $_ENV['FB_ACCESS_TOKEN']);
+define('FB_PAGE_ID', (string)env('FB_PAGE_ID', ''));
+define('FB_ACCESS_TOKEN', (string)env('FB_ACCESS_TOKEN', ''));
 
 // ------------------------------------------------------------
 // Upload Setting
