@@ -148,7 +148,7 @@ function getFacebookPosts(): array {
     $pageId      = $credentials['page_id'];
     $accessToken = $credentials['access_token'];
 
-    $url = "https://graph.facebook.com/v19.0/{$pageId}/posts"
+    $url = "https://graph.facebook.com/v26.0/{$pageId}/posts"
          . "?fields=id,message,created_time,permalink_url,full_picture,picture,"
          . "attachments{media{image{src}},subattachments{media{image{src}}}}&limit=6";
 
