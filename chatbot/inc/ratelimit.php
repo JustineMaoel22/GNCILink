@@ -27,7 +27,7 @@ function gncbot_allowance(): ?array
         $raw = stream_get_contents($fh);
         flock($fh, LOCK_UN); fclose($fh);
         if ($raw === false) { return null; }
-        $hits = array_values(array_filter(array_map('intval', explode(',', $raw)), fn($t) => $t > $now - 600));
+        $hits = array_values(array_filter(array_map('intval', explode(',', $raw)), fn($t) => $t > $now - 600 && $t <= $now));
     }
     return [
         'limit' => $limit,
@@ -50,7 +50,7 @@ function gncbot_throttle_ok(): bool
         if (!flock($fh, LOCK_EX|LOCK_NB)) { fclose($fh); return false; }
         $raw = stream_get_contents($fh);
         $now = time();
-        $hits = array_values(array_filter(array_map('intval', $raw !== '' ? explode(',', $raw) : []), fn($t) => $t > $now - $window));
+        $hits = array_values(array_filter(array_map('intval', $raw !== '' ? explode(',', $raw) : []), fn($t) => $t > $now - $window && $t <= $now));
         $ok = count($hits) < $limit;
         if ($ok) { $hits[] = $now; }
         $data=implode(',', array_slice($hits, -$limit));
@@ -82,7 +82,8 @@ function gncbot_duplicate_ok(string $message, int $cooldownSeconds = 3): bool
     $ok = true;
     if (is_string($raw) && str_contains($raw, ':')) {
         [$prevTs, $prevHash] = explode(':', trim($raw), 2);
-        if ($prevHash === $msgHash && ($now - (int)$prevTs) < $cooldownSeconds) {
+        $elapsed = $now - (int)$prevTs;
+        if ($prevHash === $msgHash && $elapsed >= 0 && $elapsed < $cooldownSeconds) {
             $ok = false;
         }
     }

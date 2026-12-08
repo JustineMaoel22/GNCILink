@@ -2,6 +2,7 @@
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/fb-categorizer.php';
 require_once __DIR__ . '/includes/facebook-post-url.php';
+require_once __DIR__ . '/includes/facebook-post-image.php';
 
 // Content Editor preview (?ce_preview=1): a signed-in editor sees this same page with
 // unpublished slides and small editing markers. Everyone else gets the normal page.
@@ -241,7 +242,7 @@ function fetchCachedFbPostsFromDb(PDO $db): array {
             'source'     => 'facebook',
             'title'      => null,
             'excerpt'    => $excerpt,
-            'image_path' => $row['file_path'], // e.g. /uploads/facebook/fb_12345.jpg, or null
+            'image_path' => $row['file_path'], // e.g. /uploads/facebook/fb_12345.webp, or null
             'date'       => $row['created_time'],
             'link'       => gncFacebookPostUrl($row['permalink_url'], $row['fb_post_id'], FB_PAGE_ID),
         ];
@@ -321,44 +322,7 @@ function downloadAndStoreFbImageAsMedia(PDO $db, string $postId, string $remoteU
         return null;
     }
 
-    // Make sure what we got is really an image (not an HTML error page)
-    $info = @getimagesizefromstring($imageData);
-    if ($info === false) {
-        error_log("FB image for post $postId is not a valid image");
-        return null;
-    }
-    $mimeToExt = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
-    $ext = $mimeToExt[$info['mime']] ?? null;
-    if ($ext === null) {
-        error_log("FB image for post $postId has unsupported type {$info['mime']}");
-        return null;
-    }
-
-    $safeId   = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $postId);
-    $filename = 'fb_' . $safeId . '.' . $ext;
-
-    $destDir = UPLOAD_PATH . 'facebook/';
-    if (!is_dir($destDir)) mkdir($destDir, 0755, true);
-
-    $saved = file_put_contents($destDir . $filename, $imageData);
-    if ($saved === false) {
-        error_log("Failed to save FB image for post $postId to disk");
-        return null;
-    }
-
-    $publicPath = '/uploads/facebook/' . $filename;
-
-    try {
-        $stmt = $db->prepare("
-            INSERT INTO media_library (file_name, file_type, file_size, file_path, created_by, created_at)
-            VALUES (?, ?, ?, ?, NULL, NOW())
-        ");
-        $stmt->execute([$filename, $ext, $saved, $publicPath]);
-        return (int) $db->lastInsertId();
-    } catch (Exception $e) {
-        error_log("Failed to insert media_library row for FB post $postId: " . $e->getMessage());
-        return null;
-    }
+    return facebookPostStoreImageBytes($db, $postId, $imageData);
 }
 
 $facebookPosts = getFacebookPosts();

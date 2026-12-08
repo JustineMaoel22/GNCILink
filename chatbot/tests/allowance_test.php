@@ -28,7 +28,17 @@ try {
     check(!gncbot_throttle_ok(), 'Exhausted IP must still be rejected');
     file_put_contents($file, (string)(time() - 601));
     check(gncbot_allowance()['remaining'] === 2, 'Allowance recovers after expiry');
-    echo "PASS: fresh, read-only, rolling expiry, exhausted, enforced and recovered allowance.\n";
+    file_put_contents($file, implode(',', [time() + 90000, time() + 90001]));
+    check(gncbot_allowance() === ['limit' => 2, 'remaining' => 2, 'retry_after' => 0], 'Future timestamps ignored after clock rollback');
+    check(gncbot_throttle_ok(), 'Throttle resets future-dated timestamps');
+    $dupFile = $dir . '/dup_' . hash('sha256', gncbot_client_ip());
+    try {
+        file_put_contents($dupFile, (time() + 90000) . ':' . hash('sha256', 'hello'));
+        check(gncbot_duplicate_ok('hello'), 'Duplicate guard ignores future timestamps');
+    } finally {
+        if (is_file($dupFile)) { unlink($dupFile); }
+    }
+    echo "PASS: fresh, read-only, rolling expiry, exhausted, enforced, recovered and clock-rollback allowance.\n";
 } finally {
     if (is_file($file)) { unlink($file); }
 }

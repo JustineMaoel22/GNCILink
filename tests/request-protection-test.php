@@ -12,6 +12,10 @@ try {
     rpCheck(!gncRequestConsume('a',2,60,103,$dir)['first_denial'],'violations log once per window');
     rpCheck(gncRequestConsume('b',2,60,103,$dir)['allowed'],'identity isolation');
     rpCheck(gncRequestConsume('a',2,60,160,$dir)['allowed'],'window expires without extension');
+    rpCheck(gncRequestConsume('skew',1,60,200000,$dir)['allowed'],'future clock bucket recorded');
+    rpCheck(!gncRequestConsume('skew',1,60,200001,$dir)['allowed'],'future clock bucket enforced');
+    $recovered=gncRequestConsume('skew',1,60,1000,$dir);
+    rpCheck($recovered['allowed']&&$recovered['retry_after']===60,'backward clock jump resets future bucket');
     $broken=$dir.'/'.substr(hash('sha256','broken'),0,2).'.json';file_put_contents($broken,'broken');
     try {gncRequestConsume('broken',1,60,200,$dir);throw new LogicException('corrupt store must fail');}catch(RuntimeException $e){rpCheck(true,'corruption fails closed');}
     $_SERVER['REMOTE_ADDR']='192.0.2.1';$_SERVER['HTTP_X_FORWARDED_FOR']='198.51.100.10';

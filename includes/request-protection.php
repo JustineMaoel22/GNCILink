@@ -36,7 +36,10 @@ function gncRequestConsume(string $key, int $limit, int $seconds, ?int $now = nu
         if (!is_array($rows) || strlen($raw)>1048576) throw new RuntimeException('Limiter storage invalid');
         foreach ($rows as $id=>$row) if (($row['expires']??0)<=$now) unset($rows[$id]);
         if (!isset($rows[$hash]) && count($rows)>=4096) throw new RuntimeException('Limiter capacity reached');
-        $row = $rows[$hash] ?? ['count'=>0,'expires'=>$now+$seconds,'reported'=>false];
+        $row = $rows[$hash] ?? null;
+        if (!is_array($row) || ($row['expires'] ?? 0) > $now + $seconds) {
+            $row = ['count'=>0,'expires'=>$now+$seconds,'reported'=>false];
+        }
         $allowed = $row['count']<$limit;
         $first = !$allowed && !$row['reported'];
         if ($allowed) $row['count']++;
