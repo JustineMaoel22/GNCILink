@@ -53,7 +53,7 @@ $policies=[
 $policy=$policies[$legalSlug];
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= $legalEscape($policy['title']) ?> | Guagua National Colleges</title>
+<title><?= $legalEscape($policy['title']) ?></title>
 <link rel="icon" href="/assets/images/logos/gnc-logo-v1.svg"><link rel="stylesheet" href="/assets/css/bootstrap.min.css"><link rel="stylesheet" href="/assets/css/base-style.css"><link rel="stylesheet" href="/assets/css/navbar-style.css"><link rel="stylesheet" href="/assets/css/footer-style.css"><link rel="stylesheet" href="/assets/css/legal-pages.css">
 </head><body>
 <?php include __DIR__.'/navbar.php'; ?>

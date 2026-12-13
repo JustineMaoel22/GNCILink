@@ -320,10 +320,7 @@ function gncSeoHtml(string $html, string $legacyPath): string {
         $rawTitle = gncSeoCleanText($titleMatch[1], 120);
         if ($rawTitle !== '') {
             if ($cleanPathOnly === '/' && strcasecmp($rawTitle, 'Guagua National Colleges') === 0) {
-                $title = 'Guagua National Colleges, Inc. (GNCI) | Guagua, Pampanga';
-                $html = (string)preg_replace('~<title\b[^>]*>.*?</title\s*>~is', '<title>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</title>', $html, 1);
-            } elseif (!preg_match('~\b(?:Guagua National Colleges|GNCI|GNC)\b~i', $rawTitle)) {
-                $title = $rawTitle . ' | Guagua National Colleges';
+                $title = 'Guagua National Colleges, Inc.';
                 $html = (string)preg_replace('~<title\b[^>]*>.*?</title\s*>~is', '<title>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</title>', $html, 1);
             } else {
                 $title = $rawTitle;

@@ -16,7 +16,7 @@ if(!$selected)foreach($schEntries as $entry)if($entry['category']===$category){$
 <html lang="en">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= ceAttr($schFields['copy_1']['value']) ?> | Guagua National Colleges</title>
+    <title><?= ceAttr($schFields['copy_1']['value']) ?></title>
     <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="/assets/css/navbar-style.css" rel="stylesheet"><link href="/assets/css/footer-style.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">

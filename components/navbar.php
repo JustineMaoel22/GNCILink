@@ -260,7 +260,7 @@ $portalItems = [
     ['label' => 'Student Portal', 'href' => '/coming-soon.php', 'target' => '_blank'],
     ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osagnc.com/', 'target' => '_blank'],
     ['label' => 'GNCI Library', 'href' => 'http://library.gncipampanga.com/', 'target' => '_blank'],
-    ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/loginpage.php', 'target' => '_blank'],
+    ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/', 'target' => '_blank'],
 ];
 
 $e = function ($s) {
@@ -357,7 +357,6 @@ $renderMobileGroups = function (array $groups) use ($renderMobileMenu, $e) {
 <link rel="stylesheet" href="/assets/css/privacy.css?v=<?= filemtime(__DIR__.'/../assets/css/privacy.css') ?>">
 <link rel="stylesheet" href="/assets/css/page-headers.css?v=<?= substr(hash_file('sha256', __DIR__.'/../assets/css/page-headers.css'), 0, 16) ?>">
 <script src="/assets/js/privacy-consent.js?v=<?= filemtime(__DIR__.'/../assets/js/privacy-consent.js') ?>" defer></script>
-<?php include_once __DIR__ . '/site-disclaimer.php'; ?>
 <?php include_once __DIR__ . '/image-framing-assets.php'; ?>
 <link rel="stylesheet" href="/assets/css/page-entrance.css?v=<?= filemtime(__DIR__ . '/../assets/css/page-entrance.css') ?>">
 <?php if (empty($skipPageEntrance)): ?>

@@ -11,7 +11,7 @@ require_once __DIR__.'/components/recommendation-catalog.php';
 ?>
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= eventEscape($event['title'] ?? 'Event not found') ?> | Guagua National Colleges</title>
+<title><?= eventEscape($event['title'] ?? 'Event not found') ?></title>
 <link rel="stylesheet" href="/assets/css/bootstrap.min.css"><link rel="stylesheet" href="/assets/css/base-style.css">
 <link rel="stylesheet" href="/assets/css/navbar-style.css"><link rel="stylesheet" href="/assets/css/footer-style.css">
 </head><body>

@@ -36,9 +36,7 @@ async function until(fn, message) {
             __requests.push(String(url));if(__fail){__fail=false;return Promise.reject(Error('Simulated network failure'));}
             if(new URL(url,location.href).searchParams.get('q')==='qa-slow-query')return originalFetch(url,options).then(r=>new Promise(resolve=>setTimeout(()=>resolve(r),1000)));
         }return originalFetch(url,options);};`);
-    await until(()=>evaluate("!!document.querySelector('#gncSiteDisclaimer[open]')"),'Visitor disclaimer missing');
-    await evaluate("document.querySelector('#gncSiteDisclaimer button[type=submit]').click()");
-    await until(()=>evaluate("!document.querySelector('#gncSiteDisclaimer[open]')"),'Visitor disclaimer did not close');
+    assert.equal(await evaluate("document.getElementById('gncSiteDisclaimer')"),null,'Website notice should be removed');
     const title=await evaluate("document.querySelector('.na-card h3,.na-card-title')?.textContent.trim()||document.querySelector('.na-card-excerpt')?.textContent.trim().slice(0,20)");assert.ok(title,'Published content is required for search verification');
     const search=async value=>{
         const count=await evaluate('__requests.length');

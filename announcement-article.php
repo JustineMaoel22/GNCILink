@@ -256,7 +256,7 @@ $bannerTitle = 'Announcements';
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= e($title) ?> — Guagua National Colleges</title>
+<title><?= e($title) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <?php if ($article && !$isPreview): ?>
 <meta property="og:type" content="article">

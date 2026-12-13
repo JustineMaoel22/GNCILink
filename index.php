@@ -595,7 +595,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guagua National Colleges</title>
+    <title>Guagua National Colleges, Inc.</title>
     <link href="assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/css/base-style.css" rel="stylesheet">
     <link href="assets/css/navbar-style.css" rel="stylesheet">
@@ -1501,7 +1501,7 @@ try {
         function pauseAllHeroVideos() {
             heroSlides().forEach(function (slide) {
                 var v = slide.querySelector('video.hero-slide-video');
-                if (v) v.pause();
+                if (v && !v.hasAttribute('data-on-demand')) v.pause();
             });
         }
         function syncHeroVideos() {
@@ -1515,7 +1515,7 @@ try {
                 // but never load the whole deck at once.
                 if (circularDistance(i, active, n) > 1) {
                     var off = slide.querySelector('video.hero-slide-video');
-                    if (off) off.pause();
+                    if (off && !off.hasAttribute('data-on-demand')) off.pause();
                     return;
                 }
                 var v = hydrateVideo(slide);
