@@ -68,7 +68,7 @@ function facebookOAuthStart(): string {
     return 'https://www.facebook.com/' . $config['version'] . '/dialog/oauth?' . http_build_query([
         'client_id' => $config['appId'], 'redirect_uri' => $config['redirect'], 'state' => $state,
         'response_type' => 'code', 'auth_type' => 'rerequest',
-        'scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts',
+        'scope' => 'pages_show_list,pages_read_engagement,pages_manage_posts,business_management',
     ]);
 }
 
