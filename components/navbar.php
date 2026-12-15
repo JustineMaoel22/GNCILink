@@ -261,6 +261,7 @@ $portalItems = [
     ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osagnc.com/', 'target' => '_blank'],
     ['label' => 'GNCI Library', 'href' => 'http://library.gncipampanga.com/', 'target' => '_blank'],
     ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/', 'target' => '_blank'],
+    ['label' => 'CBA BioTrack ', 'href' => 'https://cba.gncipampanga.com/', 'target' => '_blank']
 ];
 
 $e = function ($s) {
