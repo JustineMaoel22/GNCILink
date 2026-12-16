@@ -11,7 +11,42 @@ body{background:#f9f6f1;color:#26372c}.org-overview,.org-values,.org-gallery-sec
 @media(prefers-reduced-motion:reduce){.org-gallery img{transition:none}.org-gallery a:hover img{transform:none}}
 
 .org-overview .org-about-copy { font-family: Inter, system-ui, sans-serif; }
-.org-logo-frame { isolation: isolate; }
+.org-overview { isolation: isolate; }
+.org-logo-frame {
+    isolation: auto;
+    padding: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(32, 56, 39, .14);
+}
+.org-logo-frame::before {
+    content: "";
+    position: absolute;
+    width: 86px;
+    height: 86px;
+    left: -14px;
+    top: 32px;
+    background: #e9b93c;
+    border-radius: 0;
+    z-index: -1;
+}
+.org-logo-frame::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 32px;
+    width: 48px;
+    height: 48px;
+    background-image: radial-gradient(circle, #1f5e2c 2.8px, transparent 3.2px);
+    background-size: 16px 16px;
+    pointer-events: none;
+    z-index: -1;
+}
+@media (max-width: 767px) {
+    .org-logo-frame { padding: 12px; }
+    .org-logo-frame::before { width: 68px; height: 68px; left: -10px; top: 24px; }
+    .org-logo-frame::after { right: -2px; bottom: 24px; width: 42px; height: 42px; background-size: 14px 14px; }
+}
 
 /* College program ribbon cards, using the organization pages' green palette. */
 .org-values {
