@@ -19,15 +19,23 @@ if($mode!=='helpers'){
     if($mode==='ai')$_POST=['action'=>'save_ai_image_checker','ai_image_checker_enabled'=>'0','csrf_token'=>$_SESSION['csrf_token']];
     if(in_array($mode,['delay','delay-invalid','delay-csrf'],true))$_POST=['action'=>'save_page_suggestion_delay','page_suggestion_delay_seconds'=>$mode==='delay-invalid'?'3601':'120','csrf_token'=>$mode==='delay-csrf'?'invalid':$_SESSION['csrf_token']];
     if(in_array($mode,['email','email-invalid','email-csrf'],true))$_POST=['action'=>'save_student_email_url','student_email_url'=>$mode==='email-invalid'?'javascript:alert(1)':'https://mail.example.edu/login?tenant=gnci','csrf_token'=>$mode==='email-csrf'?'invalid':$_SESSION['csrf_token']];
+    if(in_array($mode,['portal','portal-clear','portal-invalid','portal-csrf'],true))$_POST=['action'=>'save_student_portal_url','student_portal_url'=>$mode==='portal-clear'?'   ':($mode==='portal-invalid'?'javascript:alert(1)':'https://portal.example.edu/login?source=gnci'),'csrf_token'=>$mode==='portal-csrf'?'invalid':$_SESSION['csrf_token']];
     ob_start();
     register_shutdown_function(function()use($db,$mode){
         $raw=ob_get_clean();$result=json_decode($raw,true);
         if(!is_array($result))throw new RuntimeException('Settings endpoint must return JSON.');
-        $success=in_array($mode,['ajax','worker','ai','email','delay'],true);
+        $success=in_array($mode,['ajax','worker','ai','email','portal','portal-clear','delay'],true);
         if(($result['success']??null)!==$success)throw new RuntimeException('Unexpected settings response.');
         $audits=(int)$db->query('SELECT COUNT(*) FROM activity_logs')->fetchColumn();
         if($audits!==($success?1:0))throw new RuntimeException('Audit record mismatch.');
-        if($success&&($result['value']??null)!==($mode==='email'?'https://mail.example.edu/login?tenant=gnci':($mode==='delay'?'120':'0')))throw new RuntimeException('Response does not match stored setting.');
+        $expectedValue=match($mode){
+            'email'=>'https://mail.example.edu/login?tenant=gnci',
+            'portal'=>'https://portal.example.edu/login?source=gnci',
+            'portal-clear'=>'',
+            'delay'=>'120',
+            default=>'0',
+        };
+        if($success&&($result['value']??null)!==$expectedValue)throw new RuntimeException('Response does not match stored setting.');
         if(!$success&&(http_response_code()!==422||(int)$db->query('SELECT COUNT(*) FROM admin_settings')->fetchColumn()!==0))throw new RuntimeException('Invalid input changed settings.');
         echo "Settings endpoint $mode passed. No persistent data changed.\n";
     });
@@ -63,10 +71,9 @@ $_SESSION['user_role']='Super Admin';
 settingsCheck(studentEmailUrl()===$emailUrl,'Rejected changes leave the saved URL untouched');
 settingsCheck((int)$db->query('SELECT COUNT(*) FROM activity_logs')->fetchColumn()===5,'Student email changes are audited');
 $_SERVER['REQUEST_URI']='/';$_SERVER['HTTP_HOST']='localhost';$_GET=[];
-ob_start();require __DIR__.'/../components/navbar.php';$navbar=ob_get_clean();
-preg_match_all('~<a\b[^>]*class="[^"]*btn-portal[^"]*"[^>]*href="([^"]+)"~',$navbar,$links);
-settingsCheck(count($links[1])===2,'Desktop and mobile student email buttons exist');
-foreach($links[1] as $link)settingsCheck(html_entity_decode($link,ENT_QUOTES|ENT_HTML5,'UTF-8')===$emailUrl,'Both student email buttons use the stored URL');
+ob_start();require __DIR__.'/../components/visitor-feedback.php';$emailTab=ob_get_clean();
+settingsCheck(preg_match('~<a\b[^>]*id="gncStudentEmailTab"[^>]*href="([^"]+)"~',$emailTab,$emailLink)===1,'Student email tab exists');
+settingsCheck(html_entity_decode($emailLink[1],ENT_QUOTES|ENT_HTML5,'UTF-8')===$emailUrl,'Student email tab uses the stored URL');
 $db->exec("UPDATE admin_settings SET setting_value='javascript:alert(1)' WHERE setting_key='student_email_url'");
 settingsCheck(studentEmailUrl()===GNC_STUDENT_EMAIL_DEFAULT_URL,'Unsafe stored data falls back to the original URL');
 settingsCheck(pageSuggestionDelay()===60,'Missing suggestion delay preserves 60 second default');
@@ -89,4 +96,33 @@ ob_start();require __DIR__.'/../components/recommendations.php';$popup=ob_get_cl
 settingsCheck(str_contains($popup,'data-delay-seconds="3600"'),'Public popup receives stored delay');
 $db->exec("UPDATE admin_settings SET setting_value='bad' WHERE setting_key='page_suggestion_delay_seconds'");
 settingsCheck(pageSuggestionDelay()===60,'Corrupt delay falls back to 60 seconds');
+settingsCheck(studentPortalConfiguredUrl()===''&&studentPortalUrl()===GNC_STUDENT_PORTAL_FALLBACK_URL,'Student portal defaults to Coming Soon when unset');
+$portalUrl='https://portal.example.edu/login?tenant=gnci&source=navbar';
+saveStudentPortalUrlSetting(['csrf_token'=>$_SESSION['csrf_token'],'student_portal_url'=>'  '.$portalUrl.'  ']);
+settingsCheck(studentPortalConfiguredUrl()===$portalUrl&&studentPortalUrl()===$portalUrl,'Student portal URL is trimmed and persisted');
+foreach([null,[],true,'javascript:alert(1)','data:text/html,test','ftp://example.edu','//example.edu','https://user:password@example.edu/',"https://example.edu/\nprivate",'https://example.edu/\\path','https://example.edu/'.str_repeat('x',2048)] as $invalid){
+    settingsRefuses(fn()=>saveStudentPortalUrlSetting(['csrf_token'=>$_SESSION['csrf_token'],'student_portal_url'=>$invalid]),'Reject invalid/unsafe student portal URLs');
+}
+settingsRefuses(fn()=>saveStudentPortalUrlSetting(['csrf_token'=>'bad','student_portal_url'=>$portalUrl]),'Reject student portal changes with invalid CSRF');
+$_SESSION['user_role']='The Mirror';
+settingsRefuses(fn()=>saveStudentPortalUrlSetting(['csrf_token'=>$_SESSION['csrf_token'],'student_portal_url'=>$portalUrl]),'Mirror cannot change the student portal URL');
+$_SESSION['user_role']='Super Admin';
+settingsCheck(studentPortalUrl()===$portalUrl,'Rejected portal changes leave the saved URL untouched');
+ob_start();require __DIR__.'/../components/navbar.php';$portalNavbar=ob_get_clean();
+preg_match_all('~<a\b[^>]*href="([^"]+)"[^>]*>\s*Student Portal\s*</a>~',$portalNavbar,$portalNavLinks);
+settingsCheck(count($portalNavLinks[1])===2,'Desktop and mobile Student Portal links exist in navbar');
+foreach($portalNavLinks[1] as $link)settingsCheck(html_entity_decode($link,ENT_QUOTES|ENT_HTML5,'UTF-8')===$portalUrl,'Navbar Student Portal links use the stored URL');
+ob_start();require __DIR__.'/../components/footer.php';$portalFooter=ob_get_clean();
+settingsCheck(preg_match('~<a\b[^>]*href="([^"]+)"[^>]*>\s*Student Portal\b~',$portalFooter,$portalFooterLink)===1&&html_entity_decode($portalFooterLink[1],ENT_QUOTES|ENT_HTML5,'UTF-8')===$portalUrl,'Footer Student Portal link uses the stored URL');
+saveStudentPortalUrlSetting(['csrf_token'=>$_SESSION['csrf_token'],'student_portal_url'=>'   ']);
+settingsCheck(studentPortalConfiguredUrl()===''&&studentPortalUrl()===GNC_STUDENT_PORTAL_FALLBACK_URL,'Removing the student portal URL restores Coming Soon');
+ob_start();require __DIR__.'/../components/navbar.php';$comingSoonNavbar=ob_get_clean();
+preg_match_all('~<a\b[^>]*href="([^"]+)"[^>]*>\s*Student Portal\s*</a>~',$comingSoonNavbar,$comingSoonNavLinks);
+settingsCheck(count($comingSoonNavLinks[1])===2,'Desktop and mobile Student Portal links exist when cleared');
+foreach($comingSoonNavLinks[1] as $link)settingsCheck($link===GNC_STUDENT_PORTAL_FALLBACK_URL,'Navbar Student Portal links revert to Coming Soon when removed');
+ob_start();require __DIR__.'/../components/footer.php';$comingSoonFooter=ob_get_clean();
+settingsCheck(preg_match('~<a\b[^>]*href="([^"]+)"[^>]*>\s*Student Portal\b~',$comingSoonFooter,$comingSoonFooterLink)===1&&$comingSoonFooterLink[1]===GNC_STUDENT_PORTAL_FALLBACK_URL,'Footer Student Portal link reverts to Coming Soon when removed');
+$db->exec("UPDATE admin_settings SET setting_value='javascript:alert(1)' WHERE setting_key='student_portal_url'");
+settingsCheck(studentPortalConfiguredUrl()===''&&studentPortalUrl()===GNC_STUDENT_PORTAL_FALLBACK_URL,'Unsafe stored student portal URL falls back to Coming Soon');
+settingsCheck((int)$db->query('SELECT COUNT(*) FROM activity_logs')->fetchColumn()===10,'Student portal add and remove changes are audited');
 echo "$checks settings helper checks passed. No persistent data changed.\n";

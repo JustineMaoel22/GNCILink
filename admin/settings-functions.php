@@ -1,6 +1,7 @@
 <?php
 /** Shared application settings. Missing settings preserve existing behavior. */
 const GNC_STUDENT_EMAIL_DEFAULT_URL = 'https://login.microsoftonline.com/';
+const GNC_STUDENT_PORTAL_FALLBACK_URL = '/coming-soon.php';
 
 function validateStudentEmailUrl($value): string {
     if (!is_string($value)) throw new InvalidArgumentException('Enter a valid student email website URL.');
@@ -34,6 +35,46 @@ function saveStudentEmailUrlSetting(array $input): void {
     $statement=getDB()->prepare("INSERT INTO admin_settings (setting_key,setting_value) VALUES ('student_email_url',?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)");
     $statement->execute([$value]);
     logActivity((int)$_SESSION['user_id'],'UPDATE','admin_settings',null,'Student email access URL updated');
+}
+
+function validateStudentPortalUrl($value): string {
+    if (!is_string($value)) throw new InvalidArgumentException('Enter a valid student portal website URL, or leave it blank to show the Coming Soon page.');
+    $value=trim($value);
+    if ($value==='') return '';
+    $parts=parse_url($value);
+    if (strlen($value)>2048 || preg_match('~[\x00-\x20\x7f\\\\]~',$value)
+        || !filter_var($value,FILTER_VALIDATE_URL) || !is_array($parts)
+        || !in_array(strtolower($parts['scheme']??''),['https','http'],true)
+        || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+        throw new InvalidArgumentException('Use a complete http:// or https:// URL without embedded login credentials (maximum 2048 characters), or leave it blank to show the Coming Soon page.');
+    }
+    return $value;
+}
+
+function studentPortalConfiguredUrl(): string {
+    try {
+        $value=getDB()->query("SELECT setting_value FROM admin_settings WHERE setting_key='student_portal_url'")->fetchColumn();
+        if ($value===false) return '';
+        try { return validateStudentPortalUrl($value); }
+        catch (InvalidArgumentException $e) { return ''; }
+    } catch (PDOException $e) {
+        if ($e->getCode()==='42S02') return '';
+        throw $e;
+    }
+}
+
+function studentPortalUrl(): string {
+    $configured=studentPortalConfiguredUrl();
+    return $configured!==''?$configured:GNC_STUDENT_PORTAL_FALLBACK_URL;
+}
+
+function saveStudentPortalUrlSetting(array $input): void {
+    if (!hasPermission('manage_settings')) throw new RuntimeException('Your role cannot change website settings.');
+    if (!is_string($input['csrf_token']??null) || !verifyCSRFToken($input['csrf_token'])) throw new InvalidArgumentException('Your session has expired. Please refresh the page.');
+    $value=validateStudentPortalUrl($input['student_portal_url']??null);
+    $statement=getDB()->prepare("INSERT INTO admin_settings (setting_key,setting_value) VALUES ('student_portal_url',?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)");
+    $statement->execute([$value]);
+    logActivity((int)$_SESSION['user_id'],'UPDATE','admin_settings',null,$value===''?'Student portal URL removed (Coming Soon page active)':'Student portal URL updated');
 }
 
 function validatePageSuggestionDelay($value): int {

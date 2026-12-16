@@ -12,6 +12,7 @@ $definitions=[
     'save_page_suggestions'=>['key'=>'page_suggestions_enabled','read'=>'pageSuggestionsEnabled','save'=>'savePageSuggestionsSetting','section'=>'website-preferences','title'=>'Suggested pages popup'],
     'save_ai_image_checker'=>['key'=>'ai_image_checker_enabled','read'=>'aiImageCheckerEnabled','save'=>'saveAiImageCheckerSetting','section'=>'ai-features','title'=>'AI image checker'],
     'save_student_email_url'=>['key'=>'student_email_url','read'=>'studentEmailUrl','save'=>'saveStudentEmailUrlSetting','section'=>'student-email','title'=>'Student email link','type'=>'url'],
+    'save_student_portal_url'=>['key'=>'student_portal_url','read'=>'studentPortalConfiguredUrl','save'=>'saveStudentPortalUrlSetting','section'=>'student-portal','title'=>'Student portal link','type'=>'url','allow_empty'=>true],
 ];
 if($directSave)$definitions=array_slice($definitions,0,1,true)+[
     'save_page_suggestion_delay'=>['key'=>'page_suggestion_delay_seconds','read'=>'pageSuggestionDelay','save'=>'savePageSuggestionDelaySetting','section'=>'page-suggestion-timing','title'=>'Page suggestion delay','type'=>'number'],
@@ -25,8 +26,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $definition['save']($_POST);
         if($jsonResponse){
             $stored=$definition['read']();
+            $value=isset($definition['type'])?(string)$stored:($stored?'1':'0');
+            $message=!empty($definition['allow_empty'])&&$value===''?$definition['title'].' removed. Visitors will see the Coming Soon page.':$definition['title'].' saved.';
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success'=>true,'value'=>isset($definition['type'])?(string)$stored:($stored?'1':'0'),'message'=>$definition['title'].' saved.']);exit;
+            echo json_encode(['success'=>true,'value'=>$value,'message'=>$message]);exit;
         }
         $_SESSION['settings_saved']=$action;
         header('Location: /admin/settings.php#'.$definition['section'],true,303);exit;
@@ -84,18 +87,20 @@ $e=fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'
 <div class="settings-config-row"><div><h3>Facebook <span class="settings-badge settings-badge-<?= $connectionTone ?>"><?= $e($connectionLabel) ?></span></h3><p>Connect the school Facebook Page and review announcement publishing deliveries.</p><p class="settings-detail">Status reflects the saved connection. Open integration management to review access and publishing details.</p></div><a class="btn btn-outline-secondary" href="/admin/facebook-integration.php">Manage Facebook Integration <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
 </section>
 <?php foreach($definitions as $action=>$definition):
-    $isAi=$action==='save_ai_image_checker';$isUrl=($definition['type']??'')==='url';$isNumber=($definition['type']??'')==='number';$autoSave=$directSave&&!isset($definition['type']);$state=$states[$action];$known=$state['saved']!==null;$checked=$state['selected']===true;
+    $isAi=$action==='save_ai_image_checker';$isUrl=($definition['type']??'')==='url';$isPortalUrl=$action==='save_student_portal_url';$isNumber=($definition['type']??'')==='number';$autoSave=$directSave&&!isset($definition['type']);$state=$states[$action];$known=$state['saved']!==null;$checked=$state['selected']===true;
 ?>
 <?php if($isNumber): ?>
 <div id="page-suggestion-timing">
 <?php else: ?>
 <section class="data-card settings-card" id="<?= $definition['section'] ?>" aria-labelledby="<?= $definition['section'] ?>-title">
-<header class="settings-section-heading"><span class="settings-icon"><i class="bi bi-<?= $isUrl?'envelope':($isAi?'image':'sliders') ?>" aria-hidden="true"></i></span><div><h2 id="<?= $definition['section'] ?>-title"><?= $isNumber?'Page Suggestions':($isUrl?'Student Email':($isAi?'AI Features':'Website Preferences')) ?></h2><p><?= $isUrl?'Choose where students access their school email.':($isAi?'Control optional photo checking.':'Choose how visitors experience the website.') ?></p></div><span class="settings-scope"><?= $isAi?'All administrators':'Public website' ?></span></header>
+<header class="settings-section-heading"><span class="settings-icon"><i class="bi bi-<?= $isPortalUrl?'grid':($isUrl?'envelope':($isAi?'image':'sliders')) ?>" aria-hidden="true"></i></span><div><h2 id="<?= $definition['section'] ?>-title"><?= $isNumber?'Page Suggestions':($isPortalUrl?'Student Portal':($isUrl?'Student Email':($isAi?'AI Features':'Website Preferences'))) ?></h2><p><?= $isPortalUrl?'Choose where visitors go when they open Student Portal, or leave blank to show Coming Soon.':($isUrl?'Choose where students access their school email.':($isAi?'Control optional photo checking.':'Choose how visitors experience the website.')) ?></p></div><span class="settings-scope"><?= $isAi?'All administrators':'Public website' ?></span></header>
 <?php endif; ?>
-<form method="post" action="/admin/settings.php" class="settings-preference" data-settings-form data-auto-save="<?= $autoSave?'1':'0' ?>" data-direct-save="<?= $directSave?'1':'0' ?>" data-saved-value="<?= isset($definition['type'])?$e($state['saved']??''):($known?($state['saved']?'1':'0'):'') ?>" data-initial-error="<?= $failedAction===$action&&$error?'1':'0' ?>">
+<form method="post" action="/admin/settings.php" class="settings-preference" data-settings-form data-auto-save="<?= $autoSave?'1':'0' ?>" data-direct-save="<?= $directSave?'1':'0' ?>" data-known="<?= $known?'1':'0' ?>" data-saved-value="<?= isset($definition['type'])?$e($state['saved']??''):($known?($state['saved']?'1':'0'):'') ?>" data-initial-error="<?= $failedAction===$action&&$error?'1':'0' ?>">
 <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>"><input type="hidden" name="action" value="<?= $action ?>">
 <?php if($isNumber): ?>
 <div class="settings-config-row"><div><h3><label for="page_suggestion_delay_seconds">Page suggestion delay (seconds)</label></h3><p id="page-suggestion-delay-help">Wait this long after opening a public page before showing You May Also Like. Enter 5–3600 seconds (60 seconds = 1 minute). The default is 60 seconds. Applies on the next page load when the popup is enabled; other open dialogs may delay it further.</p><input type="number" class="form-control mt-3" id="page_suggestion_delay_seconds" name="page_suggestion_delay_seconds" data-settings-input value="<?= $e($state['selected']??'') ?>" min="5" max="3600" step="1" required aria-describedby="page-suggestion-delay-help"<?= !$known?' disabled':'' ?>></div></div>
+<?php elseif($isPortalUrl): ?>
+<div class="settings-config-row"><div><h3><label for="student_portal_url">Student Portal URL</label></h3><p id="student-portal-url-help">Use a complete http:// or https:// address. Leave blank or select Remove link to show the Coming Soon page instead. Updates Student Portal links in the navigation bar and footer.</p><input type="url" class="form-control mt-3" id="student_portal_url" name="student_portal_url" data-settings-input data-allow-empty="1" value="<?= $e($state['selected']??'') ?>" maxlength="2048" placeholder="https://portal.example.edu" aria-describedby="student-portal-url-help"<?= !$known?' disabled':'' ?>></div></div>
 <?php elseif($isUrl): ?>
 <div class="settings-config-row"><div><h3><label for="student_email_url">Access Student Email URL</label></h3><p id="student-email-url-help">Use a complete http:// or https:// address. This updates the Access Student Email tab on public pages.</p><input type="url" class="form-control mt-3" id="student_email_url" name="student_email_url" data-settings-input value="<?= $e($state['selected']??'') ?>" maxlength="2048" required aria-describedby="student-email-url-help"<?= !$known?' disabled':'' ?>></div></div>
 <?php else: ?>
@@ -104,7 +109,7 @@ $e=fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'
 <?php endif; ?>
 <?php if($isAi): ?><p class="settings-ai-notice" data-ai-notice<?= $checked?' hidden':'' ?>><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> With this checker disabled, people photos will not be checked for duplicate faces, unsuitable or AI-generated content. File type and size limits still apply.</p><?php endif; ?>
 <?php if(!$known): ?><p class="settings-feedback settings-feedback-error" role="alert">The current setting could not be loaded. <a href="/admin/settings.php#<?= $definition['section'] ?>">Reload to try again</a>.</p><?php endif; ?>
-<div class="settings-save-row"><p class="settings-change-status" data-settings-status role="status">Each setting is saved separately.</p><?php if(!$autoSave): ?><button class="btn btn-gnc" type="submit" data-save-label="<?= $directSave?'Save changes':'Submit for approval' ?>"<?= !$known?' disabled':'' ?>><?= $directSave?'Save changes':'Submit for approval' ?></button><?php else: ?><noscript><button class="btn btn-gnc" type="submit"<?= !$known?' disabled':'' ?>>Save changes</button></noscript><?php endif; ?></div>
+<div class="settings-save-row"><p class="settings-change-status" data-settings-status role="status">Each setting is saved separately.</p><?php if(!$autoSave): ?><?php if(!empty($definition['allow_empty'])): ?><div class="settings-save-actions"><button class="btn btn-outline-secondary" type="button" data-clear-settings-input<?= !$known||trim((string)($state['selected']??''))===''?' disabled':'' ?>>Remove link</button><button class="btn btn-gnc" type="submit" data-save-label="<?= $directSave?'Save changes':'Submit for approval' ?>"<?= !$known?' disabled':'' ?>><?= $directSave?'Save changes':'Submit for approval' ?></button></div><?php else: ?><button class="btn btn-gnc" type="submit" data-save-label="<?= $directSave?'Save changes':'Submit for approval' ?>"<?= !$known?' disabled':'' ?>><?= $directSave?'Save changes':'Submit for approval' ?></button><?php endif; ?><?php else: ?><noscript><button class="btn btn-gnc" type="submit"<?= !$known?' disabled':'' ?>>Save changes</button></noscript><?php endif; ?></div>
 <p class="settings-feedback" data-settings-feedback role="status" hidden></p>
 </form>
 <?php if($isNumber): ?></div><?php endif; ?>

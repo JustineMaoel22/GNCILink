@@ -36,20 +36,23 @@
     }
     const settingInput = form => form.querySelector('[data-settings-input],[role="switch"]');
     const settingValue = input => input.type === 'checkbox' ? (input.checked ? '1' : '0') : input.value.trim();
+    const isKnown = form => form.dataset.known !== undefined ? form.dataset.known === '1' : form.dataset.savedValue !== '';
     const changed = form => {
         const input = settingInput(form);
-        return form.dataset.savedValue !== '' && settingValue(input) !== form.dataset.savedValue;
+        return isKnown(form) && settingValue(input) !== form.dataset.savedValue;
     };
     const update = form => {
         const input = settingInput(form);
         const dirty = changed(form);
         const busy = form.dataset.saving === '1';
-        const known = form.dataset.savedValue !== '';
+        const known = isKnown(form);
         const status = form.querySelector('[data-settings-status]');
         const label = form.querySelector('[data-settings-value]');
         if (label) label.textContent = known ? (input.checked ? 'Enabled' : 'Disabled') : 'Unavailable';
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = !known || busy || (!dirty && form.dataset.initialError !== '1');
+        const clearButton = form.querySelector('[data-clear-settings-input]');
+        if (clearButton) clearButton.disabled = !known || busy || settingValue(input) === '';
         status.textContent = busy ? 'Saving changes…' : dirty ? 'Unsaved changes' : form.dataset.autoSave === '1' ? 'Changes save automatically.' : 'No unsaved changes';
         status.classList.toggle('settings-dirty', dirty);
         const notice = form.querySelector('[data-ai-notice]');
@@ -58,8 +61,17 @@
     forms.forEach(form => {
         const input = settingInput(form);
         const button = form.querySelector('button[type="submit"]');
+        const clearButton = form.querySelector('[data-clear-settings-input]');
         const feedback = form.querySelector('[data-settings-feedback]');
         update(form);
+        if (clearButton) {
+            clearButton.addEventListener('click', () => {
+                if (form.dataset.saving === '1' || settingValue(input) === '') return;
+                input.value = '';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.focus();
+            });
+        }
         input.addEventListener(input.type === 'checkbox' ? 'change' : 'input', () => {
             feedback.hidden = true;
             delete form.dataset.initialError;
@@ -100,7 +112,8 @@
                     if (typeof result.value !== 'string' || !/^[0-9]+$/.test(result.value) || Number(result.value) < Number(input.min) || Number(result.value) > Number(input.max)) throw new Error('The saved delay could not be confirmed. Reload to check this setting.');
                     input.value = result.value;
                 } else {
-                    if (typeof result.value !== 'string' || !/^https?:\/\/\S+$/i.test(result.value)) throw new Error('The saved URL could not be confirmed. Reload to check this setting.');
+                    const allowsEmpty = input.dataset.allowEmpty === '1';
+                    if (typeof result.value !== 'string' || !((allowsEmpty && result.value === '') || /^https?:\/\/\S+$/i.test(result.value))) throw new Error('The saved URL could not be confirmed. Reload to check this setting.');
                     input.value = result.value;
                 }
                 form.dataset.savedValue = result.value;

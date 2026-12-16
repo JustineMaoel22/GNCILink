@@ -600,6 +600,13 @@
     border-top: 1px solid var(--settings-border);
 }
 
+.settings-save-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
 .settings-change-status {
     font-size: 0.77rem;
     font-weight: 500;

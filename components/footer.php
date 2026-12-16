@@ -44,6 +44,16 @@ try {
     // Keep the existing contact details available if the database is unavailable.
 }
 $gncFooterPhone = contactNumberDisplay($gncFooterContact['contact_phone']);
+require_once __DIR__ . '/../admin/settings-functions.php';
+$gncStudentPortalUrl = GNC_STUDENT_PORTAL_FALLBACK_URL;
+try {
+    if (function_exists('getDB')) {
+        $gncStudentPortalUrl = studentPortalUrl();
+    }
+} catch (Throwable $e) {
+    $gncStudentPortalUrl = GNC_STUDENT_PORTAL_FALLBACK_URL;
+    error_log('Student portal link setting unavailable.');
+}
 
 /**
  * Turn a stored page_url into a link that actually exists on this server.
@@ -157,7 +167,7 @@ if (!function_exists('gncResolvePopularUrl')) {
 
                     <h6 class="gnc-footer-heading gnc-footer-heading-spaced">Portals</h6>
                     <ul class="gnc-footer-links">
-                        <li><a href="/coming-soon.php" target="_blank" rel="noopener noreferrer">Student Portal <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+                        <li><a href="<?= htmlspecialchars($gncStudentPortalUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Student Portal <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
                         <li><a href="https://osagnc.com/" target="_blank" rel="noopener noreferrer">Office of Student Affairs Portal <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
                         <li><a href="http://library.gncipampanga.com/" target="_blank" rel="noopener noreferrer">GNCI Library <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
                         <li><a href="https://clinic.gncipampanga.com/" target="_blank" rel="noopener noreferrer">GNCI Clinic <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>

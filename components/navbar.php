@@ -256,8 +256,21 @@ $studentLifeGroups = [
         ['label' => 'Alumni', 'href' => '/pages/alumni.php'],
     ]],
 ];
+require_once __DIR__ . '/../admin/settings-functions.php';
+$studentPortalUrl = GNC_STUDENT_PORTAL_FALLBACK_URL;
+try {
+    if (!function_exists('getDB') && is_file(__DIR__ . '/../config/config.php')) {
+        require_once __DIR__ . '/../config/config.php';
+    }
+    if (function_exists('getDB')) {
+        $studentPortalUrl = studentPortalUrl();
+    }
+} catch (Throwable $e) {
+    $studentPortalUrl = GNC_STUDENT_PORTAL_FALLBACK_URL;
+    error_log('Student portal link setting unavailable.');
+}
 $portalItems = [
-    ['label' => 'Student Portal', 'href' => '/coming-soon.php', 'target' => '_blank'],
+    ['label' => 'Student Portal', 'href' => $studentPortalUrl, 'target' => '_blank'],
     ['label' => 'Office of Student Affairs Portal', 'href' => 'https://osagnc.com/', 'target' => '_blank'],
     ['label' => 'GNCI Library', 'href' => 'http://library.gncipampanga.com/', 'target' => '_blank'],
     ['label' => 'GNCI Clinic', 'href' => 'https://clinic.gncipampanga.com/', 'target' => '_blank'],
