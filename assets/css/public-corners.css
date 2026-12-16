@@ -7,7 +7,7 @@
         .dept-statement-icon, .template-vm-icon, .fcar-arrow, .fcar-dot,
         .fee-notice-icon, .fee-policy-icon, .fee-online-icon,
         .core-values-main, .core-values-main *, .logo-meaning-content-section, .logo-meaning-content-section *,
-        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .community-mission-orb,
+        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .org-value-icon, .org-logo-frame, .org-logo-frame img, .org-logo-frame .org-empty-media, .community-mission-orb,
         .gnc-backtop, .gh-backtop, .gncbot-avatar, .gncbot-avatar img, .gncbot-typing span),
     body :not(input[type="radio"], .spinner-border, .spinner-grow, svg, svg *,
         .gnc-pillars .pillar-badge, .gnc-pin-arrow, .hero-slideshow .slide-arrow, .hero-dots span,
@@ -16,7 +16,7 @@
         .dept-statement-icon, .template-vm-icon, .fcar-arrow, .fcar-dot,
         .fee-notice-icon, .fee-policy-icon, .fee-online-icon,
         .core-values-main, .core-values-main *, .logo-meaning-content-section, .logo-meaning-content-section *,
-        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .community-mission-orb,
+        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .org-value-icon, .community-mission-orb,
         .gncbot-avatar, .gncbot-avatar img, .gncbot-sub, .gncbot-allowance,
         .alumni-survey-circle)::before,
     body :not(input[type="radio"], .spinner-border, .spinner-grow, svg, svg *,
@@ -26,7 +26,7 @@
         .dept-statement-icon, .template-vm-icon, .fcar-arrow, .fcar-dot,
         .fee-notice-icon, .fee-policy-icon, .fee-online-icon,
         .core-values-main, .core-values-main *, .logo-meaning-content-section, .logo-meaning-content-section *,
-        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .community-mission-orb,
+        .student-org-directory, .student-org-directory *, .org-lead-icon, .org-lead-orb, .org-value-icon, .community-mission-orb,
         .gncbot-avatar, .gncbot-avatar img,
         .alumni-survey-banner, .alumni-survey-circle)::after {
         border-radius: 0 !important;
