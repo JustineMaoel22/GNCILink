@@ -485,8 +485,8 @@
     // Everything that makes the page "editable" is added to the page's own DOM here, at runtime.
     var FRAME_CSS = [
         '[class*="reveal"]{opacity:1!important;transform:none!important;visibility:visible!important}',
-        '.timeline-dot.reveal-scale{transform:translateX(-50%)!important}',
-        '@media(max-width:768px){.timeline-dot.reveal-scale{transform:none!important}}',
+        'html.gnc-editor-preview .timeline-dot.reveal-scale{transform:translateX(-50%)!important}',
+        '@media(max-width:768px){html.gnc-editor-preview .timeline-dot.reveal-scale{transform:none!important}}',
         '.gnc-backtop,#gncBackTop,.gnc-scroll-progress,#gnc-intro,.chatbot,[id*="chatbot"],#gncbot{display:none!important}',
         '.ve-hover{outline:2px dashed rgba(211,166,58,.95)!important;outline-offset:4px!important}',
         '.ve-selected{outline:2px solid #1f7a3d!important;outline-offset:4px!important}',

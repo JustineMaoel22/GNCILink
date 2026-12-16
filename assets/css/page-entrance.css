@@ -28,6 +28,10 @@ html.gnc-entrance-pending .gnc-page-entrance-label { visibility: hidden; }
 /* Replace the individual About/Contact wipes with the shared transition. */
 html.gnc-editor-preview :is(#gncPageEntrance,#gnc-intro,.vm-open,.cv-open,.gh-open,.admin-open,.lm-open,.gnc-contact-open) { display: none !important; animation: none !important; }
 html.gnc-editor-preview :is([data-reveal],[class*="reveal"]) { opacity: 1 !important; visibility: visible !important; transform: none !important; animation: none !important; transition: none !important; }
+html.gnc-editor-preview .timeline-dot:is([data-reveal],[class*="reveal"]) { transform: translateX(-50%) !important; }
+@media (max-width: 768px) {
+    html.gnc-editor-preview .timeline-dot:is([data-reveal],[class*="reveal"]) { transform: none !important; }
+}
 html:is(.gnc-shared-entrance,.gnc-entrance-pending) :is(.vm-open,.cv-open,.gh-open,.admin-open,.lm-open,.gnc-contact-open) { display: none; }
 @keyframes gncPageEntranceWipe { to { transform: translateY(-101%); } }
 @keyframes gncPageEntranceGone { to { visibility: hidden; } }
